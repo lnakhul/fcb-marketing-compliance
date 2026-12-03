@@ -1,0 +1,1 @@
+"""Marketing compliance application foundation."""

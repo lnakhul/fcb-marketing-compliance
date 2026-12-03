@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      FCB_LOG_LEVEL: ${FCB_LOG_LEVEL:-INFO}
+      FCB_DATABASE_PATH: /data/fcb.sqlite3
+      FCB_CORS_ORIGINS: '${FCB_CORS_ORIGINS:-["http://localhost:5173","http://127.0.0.1:5173"]}'
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - sqlite_data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      FCB_API_PROXY_TARGET: http://backend:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  sqlite_data:

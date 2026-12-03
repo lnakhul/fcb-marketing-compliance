@@ -1,4 +1,4 @@
-# First County Bank — Senior AI Application Engineer Take-Home
+# First County Bank - Senior AI Application Engineer Take-Home
 
 ## Marketing Compliance Pre-Review Agent
 
@@ -121,3 +121,79 @@ All ads are **synthetic**. Rates, names and offers are made up. Some ads are cle
 A 60-minute session with our team: 10-minute demo, then a discussion of your design decisions, your evaluation results, and how the system would behave in some "what if" scenarios.
 
 Good luck. We're looking forward to seeing how you think.
+
+---
+
+## Phase 2 foundation: local development
+
+The original assignment is preserved in [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md).
+This phase provides a FastAPI liveness endpoint and a React application shell only.
+The AI review engine, submission workflow, SQLite persistence, authentication,
+and evaluation are not implemented yet. Health means process liveness, not database
+or provider readiness. Compliance remains responsible for final decisions.
+
+### Prerequisites
+
+- Python 3.12 or later (3.14 preferred) and [uv](https://docs.astral.sh/uv/)
+- Node.js 24 and npm
+- Docker and Docker Compose only if using the container option
+
+Copy `.env.example` to `.env` to customize settings. The backend reads the root
+`.env` or environment variables prefixed with `FCB_`; environment variables take
+precedence. `FCB_DATABASE_PATH` reserves the location for a later persistence
+phase; this foundation does not create or connect to a database. The frontend
+development server proxies `/api` requests to `http://127.0.0.1:8000`; set
+`FCB_API_PROXY_TARGET` in the frontend server environment to override the target.
+Never put credentials in frontend environment variables or commit populated
+`.env` files.
+
+### Run without Docker
+
+In one terminal:
+
+```sh
+cd backend
+uv sync --locked
+uv run --locked uvicorn app.main:create_app --factory --reload --host 127.0.0.1 --port 8000
+```
+
+In another terminal:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open <http://localhost:5173>. Backend liveness: <http://127.0.0.1:8000/api/health>.
+The frontend proxy also exposes `/api/health`.
+
+### Run with Docker Compose
+
+```sh
+docker compose up --build
+```
+
+Open <http://localhost:5173>. Compose binds the development ports to localhost
+and mounts a persistent `sqlite_data` volume at `/data` in the backend container.
+The volume is provisioned for future SQLite storage and is not used in this
+phase. These development containers are not a production deployment.
+
+### Foundation checks
+
+```sh
+cd backend
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy
+uv run --locked pytest
+```
+
+```sh
+cd frontend
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+npm run build
+```
