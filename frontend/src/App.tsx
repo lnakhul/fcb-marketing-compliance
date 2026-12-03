@@ -1,17 +1,77 @@
+import { useState } from 'react';
+import type { UserRole } from './api/contracts';
+import { NewSubmissionForm } from './components/NewSubmissionForm';
+import { SubmissionDashboard } from './components/SubmissionDashboard';
+import { SubmissionReview } from './components/SubmissionReview';
 import styles from './App.module.css';
 
+type Screen = { kind: 'dashboard' } | { kind: 'new' } | { kind: 'detail'; id: string };
+
 export function App() {
+  const [role, setRole] = useState<UserRole>('marketing');
+  const [screen, setScreen] = useState<Screen>({ kind: 'dashboard' });
+  const dashboard = () => setScreen({ kind: 'dashboard' });
+  const open = (id: string) => setScreen({ kind: 'detail', id });
   return (
-    <main className={styles.page}>
-      <header>
-        <p className={styles.eyebrow}>First County Bank</p>
-        <h1>Marketing compliance pre-review</h1>
+    <div className={styles.app}>
+      <header className={styles.header}>
+        <div>
+          <strong>FCB</strong>
+          <span className={styles.headerDivider}>|</span> Marketing compliance
+        </div>
+        <label className={styles.roleLabel} htmlFor="demo-role">
+          Demo role
+          <select
+            id="demo-role"
+            value={role}
+            onChange={(event) => {
+              setRole(event.target.value === 'compliance' ? 'compliance' : 'marketing');
+              dashboard();
+            }}
+          >
+            <option value="marketing">Marketing</option>
+            <option value="compliance">Compliance</option>
+          </select>
+        </label>
       </header>
-      <section aria-labelledby="foundation-title" className={styles.card}>
-        <h2 id="foundation-title">Application foundation</h2>
-        <p>The submission and review workflow is not available yet.</p>
-        <p>Compliance retains responsibility for all final decisions.</p>
-      </section>
-    </main>
+      <div className={styles.layout}>
+        <nav className={styles.sidebar} aria-label="Main navigation">
+          <p>WORKSPACE</p>
+          <button className={screen.kind !== 'new' ? styles.navActive : ''} onClick={dashboard}>
+            Submissions
+          </button>
+          {role === 'marketing' && (
+            <button
+              className={screen.kind === 'new' ? styles.navActive : ''}
+              onClick={() => setScreen({ kind: 'new' })}
+            >
+              New submission
+            </button>
+          )}
+          <p className={styles.demoNotice}>Demo identities are not authentication.</p>
+        </nav>
+        <main className={styles.main}>
+          {screen.kind === 'dashboard' && (
+            <SubmissionDashboard
+              key={role}
+              role={role}
+              onOpen={open}
+              onNew={() => setScreen({ kind: 'new' })}
+            />
+          )}
+          {screen.kind === 'new' && (
+            <NewSubmissionForm role={role} onOpen={open} onCancel={dashboard} />
+          )}
+          {screen.kind === 'detail' && (
+            <SubmissionReview
+              key={`${role}-${screen.id}`}
+              id={screen.id}
+              role={role}
+              onBack={dashboard}
+            />
+          )}
+        </main>
+      </div>
+    </div>
   );
 }

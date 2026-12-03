@@ -127,10 +127,9 @@ Good luck. We're looking forward to seeing how you think.
 ## Prototype: local development
 
 The original assignment is preserved in [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md).
-The prototype currently provides a FastAPI liveness endpoint, a React application
-shell, SQLite persistence, the AI review engine, a workflow REST API, and an
-offline evaluation runner. The React shell does not yet expose the workflow.
-Real authentication is not implemented.
+The prototype provides a React workflow dashboard, SQLite persistence, an AI
+review engine, a workflow REST API, and an offline evaluation runner. Real
+authentication is not implemented.
 Health means process liveness, not database, regulatory-source, or provider
 readiness. Compliance remains responsible for final decisions.
 
@@ -170,6 +169,14 @@ npm run dev
 
 Open <http://localhost:5173>. Backend liveness: <http://127.0.0.1:8000/api/health>.
 The frontend proxy also exposes `/api/health`.
+
+Use the demo role selector to switch between Marketing and Compliance. Marketing
+can create submissions, respond to findings, revise content, retry failed
+reviews, and send eligible submissions to Compliance. Compliance can record
+feedback and make confirmed decisions. Both roles can inspect permitted version
+and audit history. File uploads accept `.txt`, `.md`, and `.markdown`; content is
+displayed as text rather than interpreted as HTML. AI findings and clean reviews
+are not Compliance approval.
 
 ### Run with Docker Compose
 
@@ -317,6 +324,9 @@ its latest revision and use the explicit retry endpoint. Missing provider
 configuration returns `503` before creating a submission. A process interruption
 can leave a run marked `RUNNING`; this prototype does not automatically expire or
 retry such runs, because doing so could duplicate an inference request.
+Use Refresh to check the status of an ongoing review. If a submission request
+loses its response, retrying unchanged in the same form reuses its idempotency
+key; check the submission list before starting over to avoid duplicates.
 Low-confidence flags use the threshold recorded when the review started; older
 records without that metadata use the current configured threshold.
 
