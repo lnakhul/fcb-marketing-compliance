@@ -36,6 +36,8 @@ class Advertisement:
     product_type: ProductType
     original_text: str
     content: str
+    channel_description: str | None = None
+    product_description: str | None = None
 
 
 def _normalize_channel(value: str) -> MarketingChannel:
@@ -70,7 +72,8 @@ def _normalize_product(value: str) -> ProductType:
     raise AdvertisementInputError("Unsupported product type.")
 
 
-def _front_matter(original: str) -> tuple[dict[str, object], str]:
+def parse_front_matter(original: str) -> tuple[dict[str, object], str]:
+    """Split optional YAML metadata from the unmodified advertisement body."""
     lines = original.splitlines(keepends=True)
     if not lines or lines[0].strip() != "---":
         return {}, original
@@ -92,11 +95,12 @@ def normalize_advertisement(
     title: str | None = None,
     channel: str | None = None,
     product_type: str | None = None,
+    parse_metadata: bool = True,
 ) -> Advertisement:
     """Parse optional front matter; reject conflicting or unsupported metadata."""
     if not original_text.strip() or len(original_text) > MAX_ADVERTISEMENT_LENGTH:
         raise AdvertisementInputError("Advertisement text is empty or exceeds the size limit.")
-    metadata, content = _front_matter(original_text)
+    metadata, content = parse_front_matter(original_text) if parse_metadata else ({}, original_text)
     if not content.strip():
         raise AdvertisementInputError("Advertisement body is empty.")
 
@@ -132,4 +136,6 @@ def normalize_advertisement(
         product_type=resolved_product,
         original_text=original_text,
         content=content,
+        channel_description=source_channel or channel,
+        product_description=source_product or product_type,
     )

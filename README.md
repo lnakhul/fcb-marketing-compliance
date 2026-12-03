@@ -128,8 +128,9 @@ Good luck. We're looking forward to seeing how you think.
 
 The original assignment is preserved in [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md).
 The prototype currently provides a FastAPI liveness endpoint, a React application
-shell, SQLite domain/persistence components, and a reusable AI review engine.
-The submission workflow, authentication, and evaluation are not implemented yet.
+shell, SQLite domain/persistence components, a reusable AI review engine, and an
+offline evaluation runner. The submission workflow and authentication are not
+implemented yet.
 Health means process liveness, not database, regulatory-source, or provider
 readiness. Compliance remains responsible for final decisions.
 
@@ -257,7 +258,48 @@ but a local database is not tamper-proof. These persistence methods do not imple
 workflow transitions or authorization; those must be enforced by the future
 application service layer.
 
-### Foundation checks
+### Offline evaluation
+
+The evaluator runs the same review engine; it alone reads
+`answer_key/sample_answers.json`. Configure an OpenAI API key as described above.
+These commands make real provider requests for synthetic advertisements and may
+incur charges. Run from `backend/`; each output directory must **not already
+exist**, so previous outputs are never overwritten.
+
+Four labeled advertisements:
+
+```sh
+uv run --locked python -m evaluation --ad AD-01 --ad AD-02 --ad AD-03 --ad AD-04 --output-dir ../evaluation-labeled
+```
+
+All discovered advertisements (including the eight without available labels):
+
+```sh
+uv run --locked python -m evaluation --all --output-dir ../evaluation-all
+```
+
+`raw/<ad_id>.json` contains the unmodified model output for each successful
+review. Invalid model output, when available, is preserved in `raw/<ad_id>.txt`.
+`results/<ad_id>.json` records each review and its score or explicit failure.
+`metrics.json` contains aggregate and per-ad results; `execution.json` contains
+the provider, model, prompt, regulatory-source and advertisement hashes,
+configuration, timestamps, durations, and per-review token usage when available.
+Raw output is written
+before scoring. A nonzero exit indicates failures; aggregate metrics then cover
+only successful labeled reviews, with incomplete coverage explicitly reported.
+Unlabeled advertisements are never scored.
+
+Matching uses unique `(ad_id, issue_code)` pairs. Expected codes are true
+positives, missing expected codes are false negatives, and unexpected codes are
+false positives; `also_acceptable` codes are ignored. Duplicate codes count
+once. A known clean advertisement remains clean only if it has no findings.
+Precision is `TP/(TP+FP)`, recall is `TP/(TP+FN)`, and micro-F1 is
+`2*TP/(2*TP+FP+FN)`. A zero denominator is reported as JSON `null` (undefined),
+not as zero or perfect performance. Failed reviews are not scored as clean or as
+missing findings. These code-level metrics do not establish legal correctness.
+Fake-provider runs are labeled `test_fixture`, not actual model evaluations.
+
+### Automated checks
 
 ```sh
 cd backend

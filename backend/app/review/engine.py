@@ -116,6 +116,7 @@ class ComplianceReviewEngine:
         if not self.instructions.strip():
             raise ValueError("Review prompt is empty.")
         self.prompt_hash = sha256(prompt_bytes).hexdigest()
+        self.prompt_version = "review_v1"
         self.knowledge = knowledge
         self.provider = provider
         self.low_confidence_threshold = low_confidence_threshold
@@ -138,6 +139,8 @@ class ComplianceReviewEngine:
                         "title": advertisement.title,
                         "channel": advertisement.channel.value,
                         "product_type": advertisement.product_type.value,
+                        "channel_description": advertisement.channel_description,
+                        "product_description": advertisement.product_description,
                     },
                     "untrusted_advertisement_content": advertisement.content,
                 },
@@ -170,7 +173,7 @@ class ComplianceReviewEngine:
         metadata = ReviewMetadata(
             provider=self.provider.provider_name,
             model_identifier=self.provider.model_identifier,
-            prompt_version="review_v1",
+            prompt_version=self.prompt_version,
             prompt_hash=self.prompt_hash,
             regulatory_reference_hash=self.knowledge.reference_hash,
             taxonomy_version=self.knowledge.taxonomy.version,
