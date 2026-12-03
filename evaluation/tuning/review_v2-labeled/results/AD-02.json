@@ -1,0 +1,31 @@
+{
+  "ad_id": "AD-02",
+  "advertisement_hash": "3a753f0b27cf811bdd89be8f7a8634c10bcef91001e693809d397561c1191ce4",
+  "status": "SUCCEEDED",
+  "labeled": true,
+  "known_clean": false,
+  "remained_clean": null,
+  "score": {
+    "score": {
+      "true_positives": 1,
+      "false_positives": 0,
+      "false_negatives": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "matched_codes": [
+      "REGDD_FREE_MISUSE"
+    ],
+    "unexpected_codes": [],
+    "missing_codes": [
+      "UDAAP_MISLEADING"
+    ],
+    "acceptable_codes": [],
+    "known_clean": false,
+    "remained_clean": null
+  },
+  "raw_output_file": "raw/AD-02.json",
+  "error_category": null,
+  "error_detail": null
+}

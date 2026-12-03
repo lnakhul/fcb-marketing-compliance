@@ -1,0 +1,117 @@
+{
+  "evaluation_kind": "model_evaluation",
+  "started_at": "2026-12-03T16:08:36.388871+00:00",
+  "completed_at": "2026-12-03T16:08:51.000533+00:00",
+  "elapsed_ms": 14612,
+  "configuration": {
+    "provider": "openai",
+    "model_identifier": "gpt-4.1-mini-2025-04-14",
+    "prompt_version": "review_v4",
+    "prompt_hash": "5121e810edd108d3014e7102653d47e010b6129c6d2f91ea4b8e2db0f17f05e0",
+    "regulatory_reference_hash": "89c152e207d18cd4bcfb97c9421ee326a35b23510d79a0e565f343a30e6125f9",
+    "taxonomy_version": "1.0",
+    "taxonomy_hash": "ee023a8b5e1e0e511403d1632a6c6ad694fef505064edd14d60994b05964330d",
+    "low_confidence_threshold": 0.7,
+    "timeout_seconds": 60.0,
+    "max_retries": 2,
+    "temperature": null
+  },
+  "advertisements": {
+    "AD-01": {
+      "status": "SUCCEEDED",
+      "advertisement_hash": "c0b132e429488d33d246f999e4d6d327f2f2b9f71a5fe41be28aec0dc5bf1286",
+      "metadata": {
+        "provider": "openai",
+        "model_identifier": "gpt-4.1-mini-2025-04-14",
+        "prompt_version": "review_v4",
+        "prompt_hash": "5121e810edd108d3014e7102653d47e010b6129c6d2f91ea4b8e2db0f17f05e0",
+        "regulatory_reference_hash": "89c152e207d18cd4bcfb97c9421ee326a35b23510d79a0e565f343a30e6125f9",
+        "taxonomy_version": "1.0",
+        "taxonomy_hash": "ee023a8b5e1e0e511403d1632a6c6ad694fef505064edd14d60994b05964330d",
+        "started_at": "2026-12-03T16:08:36.389510Z",
+        "completed_at": "2026-12-03T16:08:43.648357Z",
+        "duration_ms": 7259,
+        "provider_duration_ms": 7258,
+        "input_tokens": 4222,
+        "output_tokens": 368,
+        "low_confidence_threshold": 0.7,
+        "timeout_seconds": 60.0,
+        "max_retries": 2,
+        "temperature": null
+      },
+      "error_category": null
+    },
+    "AD-02": {
+      "status": "SUCCEEDED",
+      "advertisement_hash": "3a753f0b27cf811bdd89be8f7a8634c10bcef91001e693809d397561c1191ce4",
+      "metadata": {
+        "provider": "openai",
+        "model_identifier": "gpt-4.1-mini-2025-04-14",
+        "prompt_version": "review_v4",
+        "prompt_hash": "5121e810edd108d3014e7102653d47e010b6129c6d2f91ea4b8e2db0f17f05e0",
+        "regulatory_reference_hash": "89c152e207d18cd4bcfb97c9421ee326a35b23510d79a0e565f343a30e6125f9",
+        "taxonomy_version": "1.0",
+        "taxonomy_hash": "ee023a8b5e1e0e511403d1632a6c6ad694fef505064edd14d60994b05964330d",
+        "started_at": "2026-12-03T16:08:43.649757Z",
+        "completed_at": "2026-12-03T16:08:46.465710Z",
+        "duration_ms": 2816,
+        "provider_duration_ms": 2816,
+        "input_tokens": 4255,
+        "output_tokens": 147,
+        "low_confidence_threshold": 0.7,
+        "timeout_seconds": 60.0,
+        "max_retries": 2,
+        "temperature": null
+      },
+      "error_category": null
+    },
+    "AD-03": {
+      "status": "SUCCEEDED",
+      "advertisement_hash": "c4ec233bd7a3f077ca077b292a0e4284ce6457699d1218db8ffbe1f61eea523f",
+      "metadata": {
+        "provider": "openai",
+        "model_identifier": "gpt-4.1-mini-2025-04-14",
+        "prompt_version": "review_v4",
+        "prompt_hash": "5121e810edd108d3014e7102653d47e010b6129c6d2f91ea4b8e2db0f17f05e0",
+        "regulatory_reference_hash": "89c152e207d18cd4bcfb97c9421ee326a35b23510d79a0e565f343a30e6125f9",
+        "taxonomy_version": "1.0",
+        "taxonomy_hash": "ee023a8b5e1e0e511403d1632a6c6ad694fef505064edd14d60994b05964330d",
+        "started_at": "2026-12-03T16:08:46.467387Z",
+        "completed_at": "2026-12-03T16:08:50.120210Z",
+        "duration_ms": 3653,
+        "provider_duration_ms": 3653,
+        "input_tokens": 4214,
+        "output_tokens": 146,
+        "low_confidence_threshold": 0.7,
+        "timeout_seconds": 60.0,
+        "max_retries": 2,
+        "temperature": null
+      },
+      "error_category": null
+    },
+    "AD-04": {
+      "status": "SUCCEEDED",
+      "advertisement_hash": "7d2eea02fd1b6a5150817c587ec710c5837c55e1d0af86597de995d6521af01c",
+      "metadata": {
+        "provider": "openai",
+        "model_identifier": "gpt-4.1-mini-2025-04-14",
+        "prompt_version": "review_v4",
+        "prompt_hash": "5121e810edd108d3014e7102653d47e010b6129c6d2f91ea4b8e2db0f17f05e0",
+        "regulatory_reference_hash": "89c152e207d18cd4bcfb97c9421ee326a35b23510d79a0e565f343a30e6125f9",
+        "taxonomy_version": "1.0",
+        "taxonomy_hash": "ee023a8b5e1e0e511403d1632a6c6ad694fef505064edd14d60994b05964330d",
+        "started_at": "2026-12-03T16:08:50.120775Z",
+        "completed_at": "2026-12-03T16:08:50.999010Z",
+        "duration_ms": 878,
+        "provider_duration_ms": 878,
+        "input_tokens": 4291,
+        "output_tokens": 5,
+        "low_confidence_threshold": 0.7,
+        "timeout_seconds": 60.0,
+        "max_retries": 2,
+        "temperature": null
+      },
+      "error_category": null
+    }
+  }
+}

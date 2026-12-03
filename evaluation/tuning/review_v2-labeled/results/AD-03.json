@@ -1,0 +1,31 @@
+{
+  "ad_id": "AD-03",
+  "advertisement_hash": "c4ec233bd7a3f077ca077b292a0e4284ce6457699d1218db8ffbe1f61eea523f",
+  "status": "SUCCEEDED",
+  "labeled": true,
+  "known_clean": false,
+  "remained_clean": null,
+  "score": {
+    "score": {
+      "true_positives": 1,
+      "false_positives": 1,
+      "false_negatives": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666
+    },
+    "matched_codes": [
+      "REGZ_TRIGGER_TERMS"
+    ],
+    "unexpected_codes": [
+      "REGZ_RATE_WITHOUT_APR"
+    ],
+    "missing_codes": [],
+    "acceptable_codes": [],
+    "known_clean": false,
+    "remained_clean": null
+  },
+  "raw_output_file": "raw/AD-03.json",
+  "error_category": null,
+  "error_detail": null
+}

@@ -139,9 +139,9 @@ readiness. Compliance remains responsible for final decisions.
 - Node.js 24 and npm
 - Docker and Docker Compose only if using the container option
 
-Copy `.env.example` to `.env` to customize settings. The backend reads the root
-`.env` or environment variables prefixed with `FCB_`; environment variables take
-precedence. `FCB_DATABASE_PATH` configures the SQLite file path relative to the
+Create a root `.env` to customize settings, or set environment variables prefixed
+with `FCB_`; environment variables take precedence. Set `FCB_OPENAI_API_KEY` for
+real reviews. `FCB_DATABASE_PATH` configures the SQLite file path relative to the
 backend process working directory. The schema is initialized on the first workflow
 API request; the health endpoint does not open the database. The frontend
 development server proxies `/api` requests to `http://127.0.0.1:8000`; set
@@ -201,8 +201,10 @@ The engine loads the original reference and taxonomy when constructed, validates
 them, and records their SHA-256 hashes. It sends the complete sources and a
 versioned prompt to the configured OpenAI-compatible provider. Set
 `FCB_OPENAI_API_KEY` in the environment or an uncommitted `.env`; the default
-model is `gpt-4o-mini`, and the optional base URL, per-attempt timeout, bounded
-SDK retry count, and temperature are documented in `.env.example`. The selected
+model is `gpt-4o-mini`. Optional settings include `FCB_REVIEW_MODEL`,
+`FCB_OPENAI_BASE_URL`, `FCB_REVIEW_TIMEOUT_SECONDS`, `FCB_REVIEW_MAX_RETRIES`,
+`FCB_REVIEW_TEMPERATURE`, and `FCB_LOW_CONFIDENCE_THRESHOLD`; defaults and
+validation are defined in `backend/app/config.py`. The selected
 provider/model must support the requested strict JSON schema. Requests can incur
 charges and transmit the supplied text; use only synthetic data and an approved
 provider. The workflow invokes the engine automatically after creating a submission
@@ -376,6 +378,13 @@ Precision is `TP/(TP+FP)`, recall is `TP/(TP+FN)`, and micro-F1 is
 not as zero or perfect performance. Failed reviews are not scored as clean or as
 missing findings. These code-level metrics do not establish legal correctness.
 Fake-provider runs are labeled `test_fixture`, not actual model evaluations.
+
+The recorded Phase 9 evaluation and tuning history are described in
+[`evaluation/SUMMARY.md`](evaluation/SUMMARY.md). To use its frozen model
+snapshot for a new run, set `FCB_REVIEW_MODEL=gpt-4.1-mini-2025-04-14`;
+otherwise the configured model or application default applies. The selected
+prompt is `review_v5`; a frozen snapshot does not make probabilistic responses
+deterministic.
 
 ### Automated checks
 

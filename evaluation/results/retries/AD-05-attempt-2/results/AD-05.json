@@ -1,0 +1,12 @@
+{
+  "ad_id": "AD-05",
+  "advertisement_hash": "5e40b1f07d0c1a8f456266fe9d82e6bce1b3857ddf53fe8f4773e39789abf743",
+  "status": "SUCCEEDED",
+  "labeled": false,
+  "known_clean": null,
+  "remained_clean": null,
+  "score": null,
+  "raw_output_file": "raw/AD-05.json",
+  "error_category": null,
+  "error_detail": null
+}

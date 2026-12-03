@@ -27,6 +27,7 @@ from app.review.contracts import (
 from app.review.provider import ProviderError, ProviderRequest, ProviderResponse, ReviewProvider
 
 logger = logging.getLogger("fcb.review")
+DEFAULT_PROMPT_VERSION = "review_v5"
 
 
 class InvalidModelOutputError(ValueError):
@@ -120,13 +121,16 @@ class ComplianceReviewEngine:
     ) -> None:
         if not 0 <= low_confidence_threshold <= 1:
             raise ValueError("Low-confidence threshold must be between 0 and 1.")
-        path = prompt_path or Path(__file__).resolve().parents[1] / "prompts" / "review_v1.md"
+        path = (
+            prompt_path
+            or Path(__file__).resolve().parents[1] / "prompts" / f"{DEFAULT_PROMPT_VERSION}.md"
+        )
         prompt_bytes = path.read_bytes()
         self.instructions = prompt_bytes.decode("utf-8")
         if not self.instructions.strip():
             raise ValueError("Review prompt is empty.")
         self.prompt_hash = sha256(prompt_bytes).hexdigest()
-        self.prompt_version = "review_v1"
+        self.prompt_version = path.stem
         self.knowledge = knowledge
         self.provider = provider
         self.low_confidence_threshold = low_confidence_threshold

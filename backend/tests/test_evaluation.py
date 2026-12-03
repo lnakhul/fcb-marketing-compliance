@@ -147,7 +147,7 @@ def test_runner_saves_raw_output_before_scoring_and_excludes_unlabeled(tmp_path:
     assert execution["elapsed_ms"] >= 0
     metadata = execution["advertisements"]["AD-A"]["metadata"]
     assert metadata["model_identifier"] == "deterministic-fixture"
-    assert metadata["prompt_version"] == "review_v1"
+    assert metadata["prompt_version"] == "review_v5"
     assert metadata["regulatory_reference_hash"]
     assert (metadata["input_tokens"], metadata["output_tokens"]) == (12, 7)
     provider = engine.provider

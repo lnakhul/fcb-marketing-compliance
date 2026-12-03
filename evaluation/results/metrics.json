@@ -1,0 +1,236 @@
+{
+  "evaluation_kind": "model_evaluation",
+  "coverage": {
+    "selected": 12,
+    "reviewed": 11,
+    "failed": 1,
+    "labeled_selected": 4,
+    "labeled_scored": 4,
+    "labeled_failed": 0,
+    "labeled_scores_complete": true
+  },
+  "aggregate": {
+    "true_positives": 5,
+    "false_positives": 0,
+    "false_negatives": 1,
+    "precision": 1.0,
+    "recall": 0.8333333333333334,
+    "f1": 0.9090909090909091
+  },
+  "advertisements": {
+    "AD-01": {
+      "ad_id": "AD-01",
+      "advertisement_hash": "c0b132e429488d33d246f999e4d6d327f2f2b9f71a5fe41be28aec0dc5bf1286",
+      "status": "SUCCEEDED",
+      "labeled": true,
+      "known_clean": false,
+      "remained_clean": null,
+      "score": {
+        "score": {
+          "true_positives": 3,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "matched_codes": [
+          "FDIC_MISSING_STATEMENT",
+          "REGDD_MISSING_APY_TERMS",
+          "REGDD_RATE_NOT_APY"
+        ],
+        "unexpected_codes": [],
+        "missing_codes": [],
+        "acceptable_codes": [],
+        "known_clean": false,
+        "remained_clean": null
+      },
+      "raw_output_file": "raw/AD-01.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-02": {
+      "ad_id": "AD-02",
+      "advertisement_hash": "3a753f0b27cf811bdd89be8f7a8634c10bcef91001e693809d397561c1191ce4",
+      "status": "SUCCEEDED",
+      "labeled": true,
+      "known_clean": false,
+      "remained_clean": null,
+      "score": {
+        "score": {
+          "true_positives": 1,
+          "false_positives": 0,
+          "false_negatives": 1,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666
+        },
+        "matched_codes": [
+          "REGDD_FREE_MISUSE"
+        ],
+        "unexpected_codes": [],
+        "missing_codes": [
+          "UDAAP_MISLEADING"
+        ],
+        "acceptable_codes": [],
+        "known_clean": false,
+        "remained_clean": null
+      },
+      "raw_output_file": "raw/AD-02.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-03": {
+      "ad_id": "AD-03",
+      "advertisement_hash": "c4ec233bd7a3f077ca077b292a0e4284ce6457699d1218db8ffbe1f61eea523f",
+      "status": "SUCCEEDED",
+      "labeled": true,
+      "known_clean": false,
+      "remained_clean": null,
+      "score": {
+        "score": {
+          "true_positives": 1,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "matched_codes": [
+          "REGZ_TRIGGER_TERMS"
+        ],
+        "unexpected_codes": [],
+        "missing_codes": [],
+        "acceptable_codes": [],
+        "known_clean": false,
+        "remained_clean": null
+      },
+      "raw_output_file": "raw/AD-03.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-04": {
+      "ad_id": "AD-04",
+      "advertisement_hash": "7d2eea02fd1b6a5150817c587ec710c5837c55e1d0af86597de995d6521af01c",
+      "status": "SUCCEEDED",
+      "labeled": true,
+      "known_clean": true,
+      "remained_clean": true,
+      "score": {
+        "score": {
+          "true_positives": 0,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "matched_codes": [],
+        "unexpected_codes": [],
+        "missing_codes": [],
+        "acceptable_codes": [],
+        "known_clean": true,
+        "remained_clean": true
+      },
+      "raw_output_file": "raw/AD-04.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-05": {
+      "ad_id": "AD-05",
+      "advertisement_hash": "5e40b1f07d0c1a8f456266fe9d82e6bce1b3857ddf53fe8f4773e39789abf743",
+      "status": "FAILED",
+      "labeled": false,
+      "known_clean": null,
+      "remained_clean": null,
+      "score": null,
+      "raw_output_file": "raw/AD-05.txt",
+      "error_category": "invalid_model_output",
+      "error_detail": "Evidence is not an exact advertisement quotation."
+    },
+    "AD-06": {
+      "ad_id": "AD-06",
+      "advertisement_hash": "5e709e7b1400289a16aad130dd0ebaa662a093422ce5355076755262c200e824",
+      "status": "SUCCEEDED",
+      "labeled": false,
+      "known_clean": null,
+      "remained_clean": null,
+      "score": null,
+      "raw_output_file": "raw/AD-06.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-07": {
+      "ad_id": "AD-07",
+      "advertisement_hash": "7f0eb8c53ed34329e605aa175ca9fbdd8f7c36c612f05796bcf107fb7988ea11",
+      "status": "SUCCEEDED",
+      "labeled": false,
+      "known_clean": null,
+      "remained_clean": null,
+      "score": null,
+      "raw_output_file": "raw/AD-07.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-08": {
+      "ad_id": "AD-08",
+      "advertisement_hash": "b184d7a01a9892db3d68e99fec0b5e49f2e7d705d6194d2ddbce1c463f1bee67",
+      "status": "SUCCEEDED",
+      "labeled": false,
+      "known_clean": null,
+      "remained_clean": null,
+      "score": null,
+      "raw_output_file": "raw/AD-08.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-09": {
+      "ad_id": "AD-09",
+      "advertisement_hash": "db9bd61ac8dbb33736df2ed364a84ea196fb50cdfdc6ca6cee68aa2f4b04831d",
+      "status": "SUCCEEDED",
+      "labeled": false,
+      "known_clean": null,
+      "remained_clean": null,
+      "score": null,
+      "raw_output_file": "raw/AD-09.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-10": {
+      "ad_id": "AD-10",
+      "advertisement_hash": "556b92b8640c3a74ba9647087b274f945b304c0d6bf62bfb08c1290822dc456d",
+      "status": "SUCCEEDED",
+      "labeled": false,
+      "known_clean": null,
+      "remained_clean": null,
+      "score": null,
+      "raw_output_file": "raw/AD-10.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-11": {
+      "ad_id": "AD-11",
+      "advertisement_hash": "3a41c8db980e26e619df4cc812441332bfa85d8c38d12c65767ad142577f060a",
+      "status": "SUCCEEDED",
+      "labeled": false,
+      "known_clean": null,
+      "remained_clean": null,
+      "score": null,
+      "raw_output_file": "raw/AD-11.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-12": {
+      "ad_id": "AD-12",
+      "advertisement_hash": "3bd300f3484b19b1bd7e293d09dac6e85c6cd882f870cff1074928fcef16275a",
+      "status": "SUCCEEDED",
+      "labeled": false,
+      "known_clean": null,
+      "remained_clean": null,
+      "score": null,
+      "raw_output_file": "raw/AD-12.json",
+      "error_category": null,
+      "error_detail": null
+    }
+  }
+}

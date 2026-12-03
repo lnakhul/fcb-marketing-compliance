@@ -1,0 +1,126 @@
+{
+  "evaluation_kind": "model_evaluation",
+  "coverage": {
+    "selected": 4,
+    "reviewed": 3,
+    "failed": 1,
+    "labeled_selected": 4,
+    "labeled_scored": 3,
+    "labeled_failed": 1,
+    "labeled_scores_complete": false
+  },
+  "aggregate": {
+    "true_positives": 3,
+    "false_positives": 1,
+    "false_negatives": 2,
+    "precision": 0.75,
+    "recall": 0.6,
+    "f1": 0.6666666666666666
+  },
+  "advertisements": {
+    "AD-01": {
+      "ad_id": "AD-01",
+      "advertisement_hash": "c0b132e429488d33d246f999e4d6d327f2f2b9f71a5fe41be28aec0dc5bf1286",
+      "status": "SUCCEEDED",
+      "labeled": true,
+      "known_clean": false,
+      "remained_clean": null,
+      "score": {
+        "score": {
+          "true_positives": 2,
+          "false_positives": 0,
+          "false_negatives": 1,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8
+        },
+        "matched_codes": [
+          "FDIC_MISSING_STATEMENT",
+          "REGDD_RATE_NOT_APY"
+        ],
+        "unexpected_codes": [],
+        "missing_codes": [
+          "REGDD_MISSING_APY_TERMS"
+        ],
+        "acceptable_codes": [],
+        "known_clean": false,
+        "remained_clean": null
+      },
+      "raw_output_file": "raw/AD-01.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-02": {
+      "ad_id": "AD-02",
+      "advertisement_hash": "3a753f0b27cf811bdd89be8f7a8634c10bcef91001e693809d397561c1191ce4",
+      "status": "SUCCEEDED",
+      "labeled": true,
+      "known_clean": false,
+      "remained_clean": null,
+      "score": {
+        "score": {
+          "true_positives": 1,
+          "false_positives": 1,
+          "false_negatives": 1,
+          "precision": 0.5,
+          "recall": 0.5,
+          "f1": 0.5
+        },
+        "matched_codes": [
+          "REGDD_FREE_MISUSE"
+        ],
+        "unexpected_codes": [
+          "FDIC_MISSING_STATEMENT"
+        ],
+        "missing_codes": [
+          "UDAAP_MISLEADING"
+        ],
+        "acceptable_codes": [],
+        "known_clean": false,
+        "remained_clean": null
+      },
+      "raw_output_file": "raw/AD-02.json",
+      "error_category": null,
+      "error_detail": null
+    },
+    "AD-03": {
+      "ad_id": "AD-03",
+      "advertisement_hash": "c4ec233bd7a3f077ca077b292a0e4284ce6457699d1218db8ffbe1f61eea523f",
+      "status": "FAILED",
+      "labeled": true,
+      "known_clean": false,
+      "remained_clean": null,
+      "score": null,
+      "raw_output_file": "raw/AD-03.txt",
+      "error_category": "invalid_model_output",
+      "error_detail": "Citation is unsupported for the issue code."
+    },
+    "AD-04": {
+      "ad_id": "AD-04",
+      "advertisement_hash": "7d2eea02fd1b6a5150817c587ec710c5837c55e1d0af86597de995d6521af01c",
+      "status": "SUCCEEDED",
+      "labeled": true,
+      "known_clean": true,
+      "remained_clean": true,
+      "score": {
+        "score": {
+          "true_positives": 0,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "precision": null,
+          "recall": null,
+          "f1": null
+        },
+        "matched_codes": [],
+        "unexpected_codes": [],
+        "missing_codes": [],
+        "acceptable_codes": [],
+        "known_clean": true,
+        "remained_clean": true
+      },
+      "raw_output_file": "raw/AD-04.json",
+      "error_category": null,
+      "error_detail": null
+    }
+  }
+}

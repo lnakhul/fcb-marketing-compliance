@@ -124,6 +124,18 @@ def test_configured_engine_requires_key_and_valid_knowledge(tmp_path: Path) -> N
     assert engine.low_confidence_threshold == 0.5
 
 
+def test_custom_prompt_version_matches_prompt_file(
+    tmp_path: Path, knowledge: RegulatoryKnowledge
+) -> None:
+    prompt = tmp_path / "custom_v3.md"
+    prompt.write_text("Test prompt", encoding="utf-8")
+    engine = ComplianceReviewEngine(
+        knowledge, FakeReviewProvider(ProviderResponse('{"findings":[]}')), prompt_path=prompt
+    )
+    assert engine.prompt_version == "custom_v3"
+    assert engine.prompt_hash == sha256(prompt.read_bytes()).hexdigest()
+
+
 def test_markdown_front_matter_preserves_exact_content_and_normalizes_metadata() -> None:
     original = (
         "---\r\nchannel: Direct-mail postcard\r\nproduct: Deposit — Checking\r\n"

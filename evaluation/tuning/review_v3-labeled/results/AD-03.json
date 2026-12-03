@@ -1,0 +1,12 @@
+{
+  "ad_id": "AD-03",
+  "advertisement_hash": "c4ec233bd7a3f077ca077b292a0e4284ce6457699d1218db8ffbe1f61eea523f",
+  "status": "FAILED",
+  "labeled": true,
+  "known_clean": false,
+  "remained_clean": null,
+  "score": null,
+  "raw_output_file": "raw/AD-03.txt",
+  "error_category": "invalid_model_output",
+  "error_detail": "Citation is unsupported for the issue code."
+}

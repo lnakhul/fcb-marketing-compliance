@@ -1,0 +1,34 @@
+{
+  "evaluation_kind": "model_evaluation",
+  "coverage": {
+    "selected": 1,
+    "reviewed": 1,
+    "failed": 0,
+    "labeled_selected": 0,
+    "labeled_scored": 0,
+    "labeled_failed": 0,
+    "labeled_scores_complete": true
+  },
+  "aggregate": {
+    "true_positives": 0,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "precision": null,
+    "recall": null,
+    "f1": null
+  },
+  "advertisements": {
+    "AD-05": {
+      "ad_id": "AD-05",
+      "advertisement_hash": "5e40b1f07d0c1a8f456266fe9d82e6bce1b3857ddf53fe8f4773e39789abf743",
+      "status": "SUCCEEDED",
+      "labeled": false,
+      "known_clean": null,
+      "remained_clean": null,
+      "score": null,
+      "raw_output_file": "raw/AD-05.json",
+      "error_category": null,
+      "error_detail": null
+    }
+  }
+}

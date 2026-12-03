@@ -1,0 +1,117 @@
+{
+  "evaluation_kind": "model_evaluation",
+  "started_at": "2026-12-03T16:00:44.643641+00:00",
+  "completed_at": "2026-12-03T16:00:55.119845+00:00",
+  "elapsed_ms": 10476,
+  "configuration": {
+    "provider": "openai",
+    "model_identifier": "gpt-4o-mini",
+    "prompt_version": "review_v3",
+    "prompt_hash": "d382813b1f701f98ef07a8d205423bf64e4d5b5c57b38e620f53b9717ac040bd",
+    "regulatory_reference_hash": "89c152e207d18cd4bcfb97c9421ee326a35b23510d79a0e565f343a30e6125f9",
+    "taxonomy_version": "1.0",
+    "taxonomy_hash": "ee023a8b5e1e0e511403d1632a6c6ad694fef505064edd14d60994b05964330d",
+    "low_confidence_threshold": 0.7,
+    "timeout_seconds": 60.0,
+    "max_retries": 2,
+    "temperature": null
+  },
+  "advertisements": {
+    "AD-01": {
+      "status": "SUCCEEDED",
+      "advertisement_hash": "c0b132e429488d33d246f999e4d6d327f2f2b9f71a5fe41be28aec0dc5bf1286",
+      "metadata": {
+        "provider": "openai",
+        "model_identifier": "gpt-4o-mini",
+        "prompt_version": "review_v3",
+        "prompt_hash": "d382813b1f701f98ef07a8d205423bf64e4d5b5c57b38e620f53b9717ac040bd",
+        "regulatory_reference_hash": "89c152e207d18cd4bcfb97c9421ee326a35b23510d79a0e565f343a30e6125f9",
+        "taxonomy_version": "1.0",
+        "taxonomy_hash": "ee023a8b5e1e0e511403d1632a6c6ad694fef505064edd14d60994b05964330d",
+        "started_at": "2026-12-03T16:00:44.644321Z",
+        "completed_at": "2026-12-03T16:00:49.190895Z",
+        "duration_ms": 4547,
+        "provider_duration_ms": 4546,
+        "input_tokens": 4334,
+        "output_tokens": 221,
+        "low_confidence_threshold": 0.7,
+        "timeout_seconds": 60.0,
+        "max_retries": 2,
+        "temperature": null
+      },
+      "error_category": null
+    },
+    "AD-02": {
+      "status": "SUCCEEDED",
+      "advertisement_hash": "3a753f0b27cf811bdd89be8f7a8634c10bcef91001e693809d397561c1191ce4",
+      "metadata": {
+        "provider": "openai",
+        "model_identifier": "gpt-4o-mini",
+        "prompt_version": "review_v3",
+        "prompt_hash": "d382813b1f701f98ef07a8d205423bf64e4d5b5c57b38e620f53b9717ac040bd",
+        "regulatory_reference_hash": "89c152e207d18cd4bcfb97c9421ee326a35b23510d79a0e565f343a30e6125f9",
+        "taxonomy_version": "1.0",
+        "taxonomy_hash": "ee023a8b5e1e0e511403d1632a6c6ad694fef505064edd14d60994b05964330d",
+        "started_at": "2026-12-03T16:00:49.192358Z",
+        "completed_at": "2026-12-03T16:00:52.816917Z",
+        "duration_ms": 3625,
+        "provider_duration_ms": 3624,
+        "input_tokens": 4367,
+        "output_tokens": 218,
+        "low_confidence_threshold": 0.7,
+        "timeout_seconds": 60.0,
+        "max_retries": 2,
+        "temperature": null
+      },
+      "error_category": null
+    },
+    "AD-03": {
+      "status": "FAILED",
+      "advertisement_hash": "c4ec233bd7a3f077ca077b292a0e4284ce6457699d1218db8ffbe1f61eea523f",
+      "metadata": {
+        "provider": "openai",
+        "model_identifier": "gpt-4o-mini",
+        "prompt_version": "review_v3",
+        "prompt_hash": "d382813b1f701f98ef07a8d205423bf64e4d5b5c57b38e620f53b9717ac040bd",
+        "regulatory_reference_hash": "89c152e207d18cd4bcfb97c9421ee326a35b23510d79a0e565f343a30e6125f9",
+        "taxonomy_version": "1.0",
+        "taxonomy_hash": "ee023a8b5e1e0e511403d1632a6c6ad694fef505064edd14d60994b05964330d",
+        "started_at": "2026-12-03T16:00:52.817701Z",
+        "completed_at": "2026-12-03T16:00:54.609708Z",
+        "duration_ms": 1792,
+        "provider_duration_ms": 1792,
+        "input_tokens": 4326,
+        "output_tokens": 122,
+        "low_confidence_threshold": 0.7,
+        "timeout_seconds": 60.0,
+        "max_retries": 2,
+        "temperature": null
+      },
+      "error_category": "invalid_model_output"
+    },
+    "AD-04": {
+      "status": "SUCCEEDED",
+      "advertisement_hash": "7d2eea02fd1b6a5150817c587ec710c5837c55e1d0af86597de995d6521af01c",
+      "metadata": {
+        "provider": "openai",
+        "model_identifier": "gpt-4o-mini",
+        "prompt_version": "review_v3",
+        "prompt_hash": "d382813b1f701f98ef07a8d205423bf64e4d5b5c57b38e620f53b9717ac040bd",
+        "regulatory_reference_hash": "89c152e207d18cd4bcfb97c9421ee326a35b23510d79a0e565f343a30e6125f9",
+        "taxonomy_version": "1.0",
+        "taxonomy_hash": "ee023a8b5e1e0e511403d1632a6c6ad694fef505064edd14d60994b05964330d",
+        "started_at": "2026-12-03T16:00:54.610865Z",
+        "completed_at": "2026-12-03T16:00:55.118309Z",
+        "duration_ms": 507,
+        "provider_duration_ms": 507,
+        "input_tokens": 4403,
+        "output_tokens": 5,
+        "low_confidence_threshold": 0.7,
+        "timeout_seconds": 60.0,
+        "max_retries": 2,
+        "temperature": null
+      },
+      "error_category": null
+    }
+  }
+}

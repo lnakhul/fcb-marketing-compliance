@@ -1,0 +1,30 @@
+{
+  "ad_id": "AD-04",
+  "advertisement_hash": "7d2eea02fd1b6a5150817c587ec710c5837c55e1d0af86597de995d6521af01c",
+  "status": "SUCCEEDED",
+  "labeled": true,
+  "known_clean": true,
+  "remained_clean": false,
+  "score": {
+    "score": {
+      "true_positives": 0,
+      "false_positives": 2,
+      "false_negatives": 0,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0
+    },
+    "matched_codes": [],
+    "unexpected_codes": [
+      "FDIC_MISSING_STATEMENT",
+      "REGDD_RATE_NOT_APY"
+    ],
+    "missing_codes": [],
+    "acceptable_codes": [],
+    "known_clean": true,
+    "remained_clean": false
+  },
+  "raw_output_file": "raw/AD-04.json",
+  "error_category": null,
+  "error_detail": null
+}
