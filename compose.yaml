@@ -6,10 +6,19 @@ services:
       FCB_LOG_LEVEL: ${FCB_LOG_LEVEL:-INFO}
       FCB_DATABASE_PATH: /data/fcb.sqlite3
       FCB_CORS_ORIGINS: '${FCB_CORS_ORIGINS:-["http://localhost:5173","http://127.0.0.1:5173"]}'
+      FCB_REVIEW_PROVIDER: ${FCB_REVIEW_PROVIDER:-openai}
+      FCB_REVIEW_MODEL: ${FCB_REVIEW_MODEL:-gpt-4o-mini}
+      FCB_OPENAI_API_KEY: ${FCB_OPENAI_API_KEY:-}
+      FCB_OPENAI_BASE_URL: ${FCB_OPENAI_BASE_URL:-}
+      FCB_REVIEW_TEMPERATURE: ${FCB_REVIEW_TEMPERATURE:-}
+      FCB_REVIEW_TIMEOUT_SECONDS: ${FCB_REVIEW_TIMEOUT_SECONDS:-60}
+      FCB_REVIEW_MAX_RETRIES: ${FCB_REVIEW_MAX_RETRIES:-2}
+      FCB_LOW_CONFIDENCE_THRESHOLD: ${FCB_LOW_CONFIDENCE_THRESHOLD:-0.7}
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - sqlite_data:/data
+      - ./regulations:/regulations:ro
 
   frontend:
     build:

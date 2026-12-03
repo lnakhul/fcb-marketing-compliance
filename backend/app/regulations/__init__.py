@@ -1,0 +1,1 @@
+"""Authoritative regulatory knowledge loading."""

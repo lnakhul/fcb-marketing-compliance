@@ -124,14 +124,14 @@ Good luck. We're looking forward to seeing how you think.
 
 ---
 
-## Phase 2 foundation: local development
+## Prototype: local development
 
 The original assignment is preserved in [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md).
 The prototype currently provides a FastAPI liveness endpoint, a React application
-shell, and SQLite domain/persistence components. The AI review engine, submission
-workflow, authentication, and evaluation are not implemented yet. Health means
-process liveness, not database or provider readiness. Compliance remains
-responsible for final decisions.
+shell, SQLite domain/persistence components, and a reusable AI review engine.
+The submission workflow, authentication, and evaluation are not implemented yet.
+Health means process liveness, not database, regulatory-source, or provider
+readiness. Compliance remains responsible for final decisions.
 
 ### Prerequisites
 
@@ -179,8 +179,64 @@ docker compose up --build
 Open <http://localhost:5173>. Compose binds the development ports to localhost
 and mounts a persistent `sqlite_data` volume at `/data` in the backend container.
 The configured database path is `/data/fcb.sqlite3`, but the application does not
-automatically initialize it. These development containers are not a production
-deployment.
+automatically initialize it. Compose mounts the original `regulations/` directory
+read-only at `/regulations`; standalone backend containers must mount the same
+files there or set `FCB_REGULATIONS_PATH`. These development containers are not a
+production deployment.
+
+### AI review engine
+
+The engine loads the original reference and taxonomy when constructed, validates
+them, and records their SHA-256 hashes. It sends the complete sources and a
+versioned prompt to the configured OpenAI-compatible provider. Set
+`FCB_OPENAI_API_KEY` in the environment or an uncommitted `.env`; the default
+model is `gpt-4o-mini`, and the optional base URL, per-attempt timeout, bounded
+SDK retry count, and temperature are documented in `.env.example`. The selected
+provider/model must support the requested strict JSON schema. Requests can incur
+charges and transmit the supplied text; use only synthetic data and an approved
+provider. The application does not call the engine automatically yet.
+
+For example, from `backend/` with an API key configured:
+
+```python
+from app.config import get_settings
+from app.review.advertisement import normalize_advertisement
+from app.review.factory import create_review_engine
+
+advertisement = normalize_advertisement(
+    "Ask us about our checking account.",
+    title="Synthetic example",
+    channel="web",
+    product_type="deposit",
+)
+result = create_review_engine(get_settings()).review_advertisement(advertisement)
+print(result.status, result)
+```
+
+`SUCCEEDED` with no findings is not approval; `FAILED` includes a categorized
+error and is never treated as a clean review. Invalid model output is retained in
+the result for later audit/evaluation when available, not logged. Unexpected internal errors
+propagate rather than becoming successful results. The engine is independent of
+SQLite; future workflow code must persist results and audit events and must call
+the provider outside a database transaction.
+
+Markdown front matter is parsed as YAML, while the body retains its exact
+formatting and evidence offsets refer to the original input. Conflicting or
+unsupported metadata is rejected. Citations are constrained to the issue's
+taxonomy citations supported by the reference; the reference's stated parent
+section may support a more-specific taxonomy subsection. For example, the
+taxonomy's `1026.16(b)` is not accepted because the reference does not cover it.
+Duplicate issue codes are consolidated, with individual findings, quotations,
+and explanations retained in the result and raw output. Confidence below
+`FCB_LOW_CONFIDENCE_THRESHOLD` is marked for human judgment; it is not a
+calibrated probability.
+
+The model, not deterministic rules, assesses legal applicability and whether a
+disclosure is missing. The prompt requires null evidence for missing disclosures,
+but local validation cannot prove that classification, legal correctness, visual
+prominence, link function, or substantiation. Prompt-injection defenses are not
+guarantees. No live model evaluation, accuracy, cost, or latency has been
+measured in this phase.
 
 ### SQLite persistence
 
