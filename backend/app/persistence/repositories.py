@@ -167,6 +167,25 @@ class SubmissionRepository:
             self._insert_version(version)
             self._store.audit(actor, "submission.created", submission.id, version.id, {})
 
+    def get_request(self, actor_id: str, request_key: str) -> tuple[UUID, str] | None:
+        row = self._store.connection.execute(
+            "SELECT submission_id, request_hash FROM submission_requests "
+            "WHERE actor_id = ? AND request_key = ?",
+            (actor_id, request_key),
+        ).fetchone()
+        return (UUID(row["submission_id"]), row["request_hash"]) if row else None
+
+    def record_request(
+        self, actor_id: str, request_key: str, request_hash: str, submission_id: UUID
+    ) -> None:
+        with self._store.write():
+            self._store.connection.execute(
+                "INSERT INTO submission_requests "
+                "(actor_id, request_key, request_hash, submission_id) "
+                "VALUES (?, ?, ?, ?)",
+                (actor_id, request_key, request_hash, str(submission_id)),
+            )
+
     def _insert_version(self, version: SubmissionVersion) -> None:
         self._store.connection.execute(
             """
@@ -252,7 +271,13 @@ class ReviewRepository:
         self._store = store
 
     def start(
-        self, submission_id: UUID, review: ReviewRun, actor: Actor, expected_revision: int
+        self,
+        submission_id: UUID,
+        review: ReviewRun,
+        actor: Actor,
+        expected_revision: int,
+        *,
+        execution_metadata: dict[str, JsonValue] | None = None,
     ) -> int:
         if (
             review.status not in (ReviewStatus.PENDING, ReviewStatus.RUNNING)
@@ -291,6 +316,7 @@ class ReviewRepository:
                     "prompt_version": review.prompt_version,
                     "regulatory_reference_version": review.regulatory_reference_version,
                     "taxonomy_version": review.taxonomy_version,
+                    **(execution_metadata or {}),
                 },
             )
             return revision
@@ -381,6 +407,12 @@ class ReviewRepository:
         )
         return [_record(ComplianceFinding, row) for row in rows]
 
+    def get_finding(self, finding_id: UUID) -> ComplianceFinding | None:
+        row = self._store.connection.execute(
+            "SELECT * FROM findings WHERE id = ?", (str(finding_id),)
+        ).fetchone()
+        return _record(ComplianceFinding, row) if row is not None else None
+
 
 class MarketingResponseRepository:
     """Persist Marketing responses without treating acceptance as correction."""
@@ -411,7 +443,12 @@ class MarketingResponseRepository:
                 ):
                     raise PersistenceConflictError("Fixed version must be a later revision.")
                 version_id = response.fixed_version_id
-            revision = self._store.bump_revision(submission_id, version_id, expected_revision)
+            revision = self._store.bump_revision(
+                submission_id,
+                version_id,
+                expected_revision,
+                require_current=response.fixed_version_id is not None,
+            )
             self._store.connection.execute(
                 """
                 INSERT INTO marketing_responses

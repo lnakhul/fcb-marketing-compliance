@@ -128,9 +128,9 @@ Good luck. We're looking forward to seeing how you think.
 
 The original assignment is preserved in [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md).
 The prototype currently provides a FastAPI liveness endpoint, a React application
-shell, SQLite domain/persistence components, a reusable AI review engine, and an
-offline evaluation runner. The submission workflow and authentication are not
-implemented yet.
+shell, SQLite persistence, the AI review engine, a workflow REST API, and an
+offline evaluation runner. The React shell does not yet expose the workflow.
+Real authentication is not implemented.
 Health means process liveness, not database, regulatory-source, or provider
 readiness. Compliance remains responsible for final decisions.
 
@@ -143,8 +143,8 @@ readiness. Compliance remains responsible for final decisions.
 Copy `.env.example` to `.env` to customize settings. The backend reads the root
 `.env` or environment variables prefixed with `FCB_`; environment variables take
 precedence. `FCB_DATABASE_PATH` configures the SQLite file path relative to the
-backend process working directory. Database initialization is explicit; application
-startup does not create or open a database in this phase. The frontend
+backend process working directory. The schema is initialized on the first workflow
+API request; the health endpoint does not open the database. The frontend
 development server proxies `/api` requests to `http://127.0.0.1:8000`; set
 `FCB_API_PROXY_TARGET` in the frontend server environment to override the target.
 Never put credentials in frontend environment variables or commit populated
@@ -179,8 +179,7 @@ docker compose up --build
 
 Open <http://localhost:5173>. Compose binds the development ports to localhost
 and mounts a persistent `sqlite_data` volume at `/data` in the backend container.
-The configured database path is `/data/fcb.sqlite3`, but the application does not
-automatically initialize it. Compose mounts the original `regulations/` directory
+The configured database path is `/data/fcb.sqlite3`. Compose mounts the original `regulations/` directory
 read-only at `/regulations`; standalone backend containers must mount the same
 files there or set `FCB_REGULATIONS_PATH`. These development containers are not a
 production deployment.
@@ -195,7 +194,8 @@ model is `gpt-4o-mini`, and the optional base URL, per-attempt timeout, bounded
 SDK retry count, and temperature are documented in `.env.example`. The selected
 provider/model must support the requested strict JSON schema. Requests can incur
 charges and transmit the supplied text; use only synthetic data and an approved
-provider. The application does not call the engine automatically yet.
+provider. The workflow invokes the engine automatically after creating a submission
+or revision, outside the database transaction.
 
 For example, from `backend/` with an API key configured:
 
@@ -218,8 +218,8 @@ print(result.status, result)
 error and is never treated as a clean review. Invalid model output is retained in
 the result for later audit/evaluation when available, not logged. Unexpected internal errors
 propagate rather than becoming successful results. The engine is independent of
-SQLite; future workflow code must persist results and audit events and must call
-the provider outside a database transaction.
+SQLite; the workflow persists completed reviews and audit events and calls the
+provider outside a database transaction.
 
 Markdown front matter is parsed as YAML, while the body retains its exact
 formatting and evidence offsets refer to the original input. Conflicting or
@@ -254,9 +254,71 @@ optimistic revision counter, and versions and completed review results are
 preserved. A review that finishes after a later version exists can be stored
 against its original version after refreshing the submission revision, without
 advancing its status. SQLite triggers prevent application-level audit modification,
-but a local database is not tamper-proof. These persistence methods do not implement
-workflow transitions or authorization; those must be enforced by the future
-application service layer.
+but a local database is not tamper-proof. Repository methods do not implement
+authorization or workflow transitions; the workflow service enforces them.
+
+### Workflow API and mocked users
+
+The API uses the `X-Demo-User` header with either `marketing` or `compliance`.
+These fixed identities are **not authentication**: anyone who can reach the
+prototype can impersonate either user. Do not expose it to untrusted networks or
+use real data. The backend enforces role and state restrictions despite the mock.
+Interactive API documentation is available at `/docs`.
+
+For example, after configuring an API key and starting the backend:
+
+```sh
+curl -X POST http://127.0.0.1:8000/api/submissions \
+  -H 'Content-Type: application/json' \
+  -H 'X-Demo-User: marketing' \
+  -H 'Idempotency-Key: demo-submission-1' \
+  -d '{"title":"Synthetic offer","channel":"web","product_type":"deposit","content":"Ask us about checking."}'
+```
+
+Submission responses include the current `submission.revision`, version history,
+reviews, findings, Marketing responses, and Compliance decisions and feedback.
+Every subsequent write requires `expected_version` and `expected_revision` from
+the latest response. A stale write returns `409`. Use a unique `Idempotency-Key`
+for a submission attempt: replaying the same key and payload does not start
+another review; a different payload or an in-progress review returns `409`.
+Without a key, repeated creation requests create separate submissions.
+After a successful original review, a replay returns the current submission
+detail even if a later review failed. If the original review failed, a replay
+returns that original failure; use the retry endpoint instead.
+
+| Endpoint | Action |
+|---|---|
+| `POST /api/submissions` | Marketing submits and automatically starts a review. |
+| `GET /api/submissions` and `GET /api/submissions/{id}` | List and inspect visible submissions. |
+| `GET /api/submissions/{id}/versions` | Inspect immutable versions and their reviews. |
+| `GET /api/submissions/{id}/versions/compare?from_version=1&to_version=2` | Deterministic text diff. |
+| `POST /api/submissions/{id}/versions` | Marketing revises; include `content` and optional `fixed_finding_ids`. |
+| `POST /api/submissions/{id}/reviews` | Marketing retries a failed current-version review. |
+| `POST /api/findings/{id}/responses` | Marketing accepts or disputes; disputes need a reason. |
+| `POST /api/submissions/{id}/submit-to-compliance` | Marketing forwards after the high-finding gate. |
+| `POST /api/submissions/{id}/decisions` | Compliance approves, returns with comments, or rejects. |
+| `POST /api/findings/{id}/feedback` | Compliance records correct/incorrect feedback, including on historical findings. |
+| `GET /api/submissions/{id}/audit` | Read the append-only audit history. |
+
+Acceptance alone does not establish a fix. To attest that an accepted finding
+was fixed, include its ID in `fixed_finding_ids` while creating a changed
+version. The linked version must have a successful review that does not repeat
+that issue code. A dispute requires a meaningful reason. Historical high findings
+must be disputed or explicitly linked to a successfully re-reviewed fix; findings
+in a later review need their own responses. An unanswered historical high finding
+can receive its first response after a successful current review. This is a workflow gate, **not legal
+proof** that a problem has been corrected. Approved and rejected submissions
+cannot transition or be revised; Compliance may still add feedback.
+
+If inference fails after creation or revision, the response has a non-success
+status and includes `submission_id`, `review_run_id`, and a safe failure category.
+The failed run remains visible and the submission stays `SUBMITTED`; retrieve
+its latest revision and use the explicit retry endpoint. Missing provider
+configuration returns `503` before creating a submission. A process interruption
+can leave a run marked `RUNNING`; this prototype does not automatically expire or
+retry such runs, because doing so could duplicate an inference request.
+Low-confidence flags use the threshold recorded when the review started; older
+records without that metadata use the current configured threshold.
 
 ### Offline evaluation
 

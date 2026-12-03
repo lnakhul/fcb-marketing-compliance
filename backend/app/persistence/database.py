@@ -50,6 +50,7 @@ class Database:
         """Read without holding a SQLite write transaction."""
         connection = self._connect()
         try:
+            connection.execute("BEGIN")
             yield Repositories(connection, writable=False)
         finally:
             connection.close()

@@ -29,6 +29,14 @@ CREATE TABLE IF NOT EXISTS submission_versions (
     FOREIGN KEY (parent_version_id, submission_id) REFERENCES submission_versions(id, submission_id)
 );
 
+CREATE TABLE IF NOT EXISTS submission_requests (
+    actor_id TEXT NOT NULL,
+    request_key TEXT NOT NULL,
+    request_hash TEXT NOT NULL,
+    submission_id TEXT NOT NULL REFERENCES submissions(id),
+    PRIMARY KEY (actor_id, request_key)
+);
+
 CREATE TABLE IF NOT EXISTS review_runs (
     id TEXT PRIMARY KEY,
     version_id TEXT NOT NULL REFERENCES submission_versions(id),
@@ -114,6 +122,8 @@ CREATE TABLE IF NOT EXISTS audit_events (
 
 CREATE INDEX IF NOT EXISTS idx_versions_submission ON submission_versions(submission_id);
 CREATE INDEX IF NOT EXISTS idx_reviews_version ON review_runs(version_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_one_active_review_per_version
+    ON review_runs(version_id) WHERE status IN ('PENDING', 'RUNNING');
 CREATE INDEX IF NOT EXISTS idx_findings_review ON findings(review_run_id);
 CREATE INDEX IF NOT EXISTS idx_responses_finding ON marketing_responses(finding_id);
 CREATE INDEX IF NOT EXISTS idx_decisions_version ON compliance_decisions(version_id);
