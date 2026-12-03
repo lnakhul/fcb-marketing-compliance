@@ -1,0 +1,123 @@
+# First County Bank — Senior AI Application Engineer Take-Home
+
+## Marketing Compliance Pre-Review Agent
+
+### Background
+
+First County Bank (FCB) is a community bank in Connecticut. Every marketing piece we publish (emails, social posts, web pages, flyers, radio scripts, mailers) has to meet federal advertising rules before it goes out. Today, Marketing drafts a piece and Compliance reviews it by hand. That review is slow, inconsistent, and turns into back-and-forth.
+
+We want an AI-assisted **first-pass review** that catches common problems before a piece reaches Compliance. **Compliance keeps ownership and final approval.** The AI is an assistant, not the decision-maker.
+
+Your job is to build a working prototype of that system.
+
+---
+
+### What to build
+
+#### Part A — The review engine
+
+A service that takes a marketing piece and returns a structured list of findings. For each finding, include:
+
+| Field | Description |
+|---|---|
+| `issue_code` | One code from `regulations/issue_taxonomy.json` |
+| `regulation` | The specific citation (e.g., `12 CFR 1030.8(c)`) |
+| `offending_text` | The exact text in the piece that triggered the finding (or `null` if the issue is something *missing*) |
+| `explanation` | Plain-English reason a marketer can understand |
+| `suggested_fix` | Concrete revised wording or the element to add |
+| `severity` | `high` / `medium` / `low` |
+| `confidence` | 0.0–1.0. Low-confidence findings must be clearly marked for human judgment |
+
+Requirements:
+
+- Findings must be **grounded in the regulation reference** provided (or full text you retrieve from eCFR). Do not rely only on the model's memory.
+- A clean piece should come back clean. **False alarms cost Compliance time**; we care about precision as well as recall.
+- Input must support plain text / markdown. PDF or image input is a stretch goal.
+
+#### Part B — The 3-step review workflow
+
+Wrap the engine in a simple workflow application with three steps and two roles (**Marketing** and **Compliance**):
+
+```
+ ┌───────────────┐      ┌────────────────────────┐      ┌──────────────────────────┐
+ │ 1. SUBMIT     │ ───▶ │ 2. AI PRE-REVIEW &     │ ───▶ │ 3. COMPLIANCE DECISION   │
+ │   (Marketing) │      │    REVISE (Marketing)  │      │    (Compliance)          │
+ └───────────────┘      └────────────────────────┘      └──────────────────────────┘
+                              ▲          │                    │
+                              └─revise &─┘                    │ Returned with comments
+                                resubmit  ◀───────────────────┘
+```
+
+**Step 1 — Submit (Marketing)**
+- Marketer uploads or pastes a piece, with metadata: title, channel (email / social / web / print / radio / mailer), product type (deposit / loan / mortgage / credit card / investment / general).
+- The submission gets an ID and status `SUBMITTED`.
+
+**Step 2 — AI Pre-Review & Revise (Marketing)**
+- The engine runs automatically. Status becomes `AI_REVIEWED`.
+- The marketer sees the findings and, for each one, either **accepts** it (and revises the piece) or **disputes** it with a short reason.
+- The marketer can resubmit a revised version, which triggers a new AI review. Keep **every version** and show what changed between versions.
+- The marketer can send the piece to Compliance only when every `high` severity finding is accepted-and-fixed or disputed with a reason. Status becomes `PENDING_COMPLIANCE`.
+
+**Step 3 — Compliance Decision (Compliance)**
+- The Compliance reviewer sees the final version, the AI findings, and the marketer's responses side by side.
+- The reviewer chooses one of: **Approve** (`APPROVED`), **Return with comments** (`RETURNED` → back to Step 2), or **Reject** (`REJECTED`).
+- The reviewer can mark any AI finding as *correct* or *incorrect*. Store this feedback; it is how the system would improve over time.
+
+**Across all steps**
+- **Audit trail:** an append-only log of every action (who, what, when, which version, model and prompt version used). An examiner should be able to reconstruct exactly how a piece was approved.
+- **Role separation:** a Marketing user cannot approve. Simple mocked login or a role switcher is fine. Do not build real authentication.
+- **Storage:** SQLite or JSON files are fine.
+
+The UI can be minimal (Streamlit, a simple React page, server-rendered HTML, or even a well-designed CLI). We are evaluating the workflow logic and design, not visual polish.
+
+#### Part C — Evaluation
+
+- Write an evaluation script that runs your engine over the ads in `ads/` and scores it against `answer_key/sample_answers.json` (ads AD-01 to AD-04).
+- Report **recall** (planted issues caught) and **precision** (findings that are real), matched on `ad_id` + `issue_code`.
+- Run your engine on **all 12 ads** and include the raw outputs in your submission. We hold the answer key for AD-05 to AD-12 and will score those ourselves.
+- Use AD-01 to AD-04 to tune your approach. Please don't hand-code rules aimed at specific ad IDs; we'll be looking.
+
+---
+
+### What you're given
+
+```
+README.md                         ← this brief
+regulations/reference.md          ← curated summary of the relevant rules, with citations
+regulations/issue_taxonomy.json   ← the issue codes your findings must use
+ads/AD-01.md … AD-12.md           ← 12 synthetic FCB marketing pieces
+answer_key/sample_answers.json    ← expected findings for AD-01 to AD-04
+```
+
+All ads are **synthetic**. Rates, names and offers are made up. Some ads are clean; most contain one or more planted issues.
+
+`reference.md` is a summary, not the law. You are welcome to pull full text from [eCFR](https://www.ecfr.gov) and use it in retrieval.
+
+---
+
+### Deliverables
+
+1. **Code repository** (GitHub link or zip) with a README that lets us run it in under 10 minutes.
+2. **Evaluation results:** precision/recall on AD-01 to AD-04, and raw JSON findings for all 12 ads.
+3. **Design note (1–2 pages)** covering:
+   - Architecture, and why you chose it
+   - Workflow state model and audit trail design
+   - Known failure modes and how you would detect them in production
+   - Estimated cost and latency per review
+   - How the system stays current when a regulation changes
+   - How Compliance feedback from Step 3 would improve the system over time
+4. **"Before production" list:** what you would change before real Compliance staff used this at a bank. Consider security, data handling, model risk management, and deployment on Azure.
+
+### Ground rules
+
+- **Time:** we expect about 8–10 hours of focused work. Prioritize. A solid engine, a working workflow and honest evaluation beat a polished UI.
+- **LLM choice:** use any model or provider. Tell us which and why.
+- **AI coding assistants:** allowed and encouraged. Tell us briefly how you used them.
+- **No real data:** do not use real customer or bank data.
+- **Questions:** email us. Asking good clarifying questions is part of the job.
+
+### What happens next
+
+A 60-minute session with our team: 10-minute demo, then a discussion of your design decisions, your evaluation results, and how the system would behave in some "what if" scenarios.
+
+Good luck. We're looking forward to seeing how you think.
