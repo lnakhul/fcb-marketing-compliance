@@ -396,7 +396,7 @@ class ReviewRepository:
 
     def list_for_version(self, version_id: UUID) -> list[ReviewRun]:
         rows = self._store.connection.execute(
-            "SELECT * FROM review_runs WHERE version_id = ? ORDER BY started_at, id",
+            "SELECT * FROM review_runs WHERE version_id = ? ORDER BY rowid",
             (str(version_id),),
         )
         return [_record(ReviewRun, row) for row in rows]
@@ -470,7 +470,7 @@ class MarketingResponseRepository:
 
     def list_for_finding(self, finding_id: UUID) -> list[MarketingResponse]:
         rows = self._store.connection.execute(
-            "SELECT * FROM marketing_responses WHERE finding_id = ? ORDER BY created_at, id",
+            "SELECT * FROM marketing_responses WHERE finding_id = ? ORDER BY rowid",
             (str(finding_id),),
         )
         return [_record(MarketingResponse, row) for row in rows]
@@ -550,14 +550,14 @@ class ComplianceRepository:
 
     def list_decisions(self, version_id: UUID) -> list[ComplianceDecision]:
         rows = self._store.connection.execute(
-            "SELECT * FROM compliance_decisions WHERE version_id = ? ORDER BY created_at, id",
+            "SELECT * FROM compliance_decisions WHERE version_id = ? ORDER BY rowid",
             (str(version_id),),
         )
         return [_record(ComplianceDecision, row) for row in rows]
 
     def list_feedback(self, finding_id: UUID) -> list[ComplianceFeedback]:
         rows = self._store.connection.execute(
-            "SELECT * FROM compliance_feedback WHERE finding_id = ? ORDER BY created_at, id",
+            "SELECT * FROM compliance_feedback WHERE finding_id = ? ORDER BY rowid",
             (str(finding_id),),
         )
         return [_record(ComplianceFeedback, row) for row in rows]

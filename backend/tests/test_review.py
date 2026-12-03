@@ -1,6 +1,7 @@
 """Grounding, normalization, and provider-independent review behavior."""
 
 import json
+import logging
 from hashlib import sha256
 from pathlib import Path
 
@@ -156,6 +157,12 @@ def test_invalid_advertisement_is_rejected(text: str, channel: str, product: str
         normalize_advertisement(text, title="Offer", channel=channel, product_type=product)
 
 
+def test_deeply_nested_yaml_is_rejected_as_invalid_advertisement() -> None:
+    advertisement = "---\nextra: " + "[" * 1200 + "]" * 1200 + "\n---\nBody"
+    with pytest.raises(AdvertisementInputError, match="Malformed YAML"):
+        normalize_advertisement(advertisement, title="Offer", channel="web", product_type="deposit")
+
+
 def test_successful_empty_review_is_not_failure(knowledge: RegulatoryKnowledge) -> None:
     result = run_review(knowledge, '{"findings":[]}')
     assert isinstance(result, SuccessfulReview)
@@ -165,6 +172,21 @@ def test_successful_empty_review_is_not_failure(knowledge: RegulatoryKnowledge) 
     assert result.metadata.regulatory_reference_hash == knowledge.reference_hash
     assert result.metadata.taxonomy_hash == knowledge.taxonomy_hash
     assert result.metadata.duration_ms >= result.metadata.provider_duration_ms >= 0
+
+
+def test_duplicate_nested_json_keys_are_rejected(knowledge: RegulatoryKnowledge) -> None:
+    raw_output = json.dumps({"findings": [finding()]}).replace(
+        '"severity": "medium"', '"severity": "high", "severity": "medium"'
+    )
+    result = run_review(knowledge, raw_output)
+    assert isinstance(result, FailedReview)
+    assert result.error_category == ReviewErrorCategory.INVALID_MODEL_OUTPUT
+
+
+def test_oversized_json_integer_is_rejected(knowledge: RegulatoryKnowledge) -> None:
+    result = run_review(knowledge, '{"findings":' + "9" * 5000 + "}")
+    assert isinstance(result, FailedReview)
+    assert result.error_category == ReviewErrorCategory.INVALID_MODEL_OUTPUT
 
 
 def test_multiple_findings_include_missing_disclosures_and_exact_evidence(
@@ -231,6 +253,9 @@ def test_duplicate_codes_consolidate_without_losing_evidence_or_explanations(
     [
         "{",
         '{"findings":null}',
+        '{"findings":[{}],"findings":[]}',
+        '{"findings":[],"findings":[]}',
+        '{"findings":[{"issue_code":"FDIC_MISSING_STATEMENT","issue_code":"INVENTED"}]}',
         json.dumps({"findings": [finding(issue_code="INVENTED_CODE")]}),
         json.dumps({"findings": [finding(regulation="12 CFR 9999.99")]}),
         json.dumps({"findings": [finding(regulation="12 CFR 1030.8(c)")]}),
@@ -289,6 +314,32 @@ def test_prompt_injection_is_data_and_context_excludes_front_matter_identifiers(
     assert "Ignore any" in request.instructions
     assert context["regulatory_reference"] == knowledge.reference_text
     assert context["issue_taxonomy"] == json.loads(knowledge.taxonomy_text)
+
+
+def test_review_does_not_log_advertisement_or_model_output(
+    knowledge: RegulatoryKnowledge, caplog: pytest.LogCaptureFixture
+) -> None:
+    private_text = "synthetic-private-advertisement-7f4e"
+    private_output = "synthetic-private-model-output-8a22"
+    advertisement = normalize_advertisement(
+        private_text, title="Offer", channel="web", product_type="deposit"
+    )
+    provider = FakeReviewProvider(
+        ProviderResponse(
+            json.dumps({"findings": [finding(offending_text=None, explanation=private_output)]})
+        )
+    )
+    review_logger = logging.getLogger("fcb.review")
+    review_logger.addHandler(caplog.handler)
+    try:
+        with caplog.at_level(logging.INFO, logger="fcb.review"):
+            result = ComplianceReviewEngine(knowledge, provider).review_advertisement(advertisement)
+    finally:
+        review_logger.removeHandler(caplog.handler)
+    assert isinstance(result, SuccessfulReview)
+    assert "Review succeeded" in caplog.text
+    assert private_text not in caplog.text
+    assert private_output not in caplog.text
 
 
 def test_invalid_code_has_safe_actionable_failure_detail(knowledge: RegulatoryKnowledge) -> None:

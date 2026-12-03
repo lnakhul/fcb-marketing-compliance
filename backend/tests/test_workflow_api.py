@@ -3,9 +3,11 @@
 import json
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from pathlib import Path
 from threading import Event
 from typing import Any
+from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,6 +15,7 @@ from httpx2 import Response
 
 from app.api.dependencies import get_workflow_service
 from app.config import Settings
+from app.domain.models import Actor, ActorRole, MarketingDisposition, MarketingResponse
 from app.main import create_app
 from app.persistence.database import Database
 from app.regulations.knowledge import load_regulatory_knowledge
@@ -325,6 +328,59 @@ def test_repeat_finding_requires_new_resolution(
         assert send(client, fixed.json()).status_code == 200
 
 
+def test_new_high_finding_in_revision_blocks_compliance(
+    setup: tuple[TestClient, FakeReviewProvider, Database],
+) -> None:
+    client, provider, _ = setup
+    provider.response = CLEAN
+    with client:
+        detail = create(client)
+        provider.response = HIGH
+        revised = client.post(
+            f"/api/submissions/{submission_id(detail)}/versions",
+            headers=MARKETING,
+            json={**expected(detail), "content": "Revised advertisement."},
+        )
+        assert revised.status_code == 201
+        assert send(client, revised.json()).json()["code"] == "unresolved_findings"
+
+
+def test_decision_against_previous_version_is_rejected_after_return_and_resubmission(
+    setup: tuple[TestClient, FakeReviewProvider, Database],
+) -> None:
+    client, provider, _ = setup
+    provider.response = CLEAN
+    with client:
+        initial = create(client)
+        sid = submission_id(initial)
+        previous_pending = send(client, initial).json()
+        returned = client.post(
+            f"/api/submissions/{sid}/decisions",
+            headers=COMPLIANCE,
+            json={**expected(previous_pending), "decision": "return", "comments": "Please revise."},
+        )
+        assert returned.status_code == 200
+        revised = client.post(
+            f"/api/submissions/{sid}/versions",
+            headers=MARKETING,
+            json={**expected(returned.json()), "content": "Revised advertisement."},
+        )
+        assert revised.status_code == 201
+        current_pending = send(client, revised.json())
+        assert current_pending.status_code == 200
+        stale = client.post(
+            f"/api/submissions/{sid}/decisions",
+            headers=COMPLIANCE,
+            json={**expected(previous_pending), "decision": "approve"},
+        )
+        assert stale.status_code == 409
+        assert stale.json()["code"] == "stale_update"
+        assert (
+            client.get(f"/api/submissions/{sid}", headers=COMPLIANCE).json()["submission"]["status"]
+            == "PENDING_COMPLIANCE"
+        )
+
+
 def test_unattested_historical_high_finding_stays_unresolved(
     setup: tuple[TestClient, FakeReviewProvider, Database],
 ) -> None:
@@ -346,6 +402,44 @@ def test_unattested_historical_high_finding_stays_unresolved(
         )
         assert revised.status_code == 201
         blocked = send(client, revised.json())
+        assert blocked.status_code == 409
+        assert blocked.json()["code"] == "unresolved_findings"
+
+
+def test_latest_response_uses_insertion_order_when_timestamps_collide(
+    setup: tuple[TestClient, FakeReviewProvider, Database],
+) -> None:
+    client, _, database = setup
+    with client:
+        detail = create(client)
+        sid = UUID(submission_id(detail))
+        fid = UUID(finding_id(detail))
+        timestamp = datetime(2026, 1, 1, tzinfo=UTC)
+        actor = Actor(id="marketing", role=ActorRole.MARKETING)
+        disputed = MarketingResponse(
+            id=UUID("ffffffff-ffff-ffff-ffff-ffffffffffff"),
+            finding_id=fid,
+            disposition=MarketingDisposition.DISPUTED,
+            reason="Previous dispute",
+            actor_id=actor.id,
+            created_at=timestamp,
+        )
+        accepted = MarketingResponse(
+            id=UUID("00000000-0000-0000-0000-000000000001"),
+            finding_id=fid,
+            disposition=MarketingDisposition.ACCEPTED,
+            actor_id=actor.id,
+            created_at=timestamp,
+        )
+        with database.transaction() as repositories:
+            revision = repositories.marketing_responses.add(
+                sid, disputed, actor, detail["submission"]["revision"]
+            )
+            repositories.marketing_responses.add(sid, accepted, actor, revision)
+        current = client.get(f"/api/submissions/{sid}", headers=MARKETING).json()
+        responses = current["versions"][0]["reviews"][0]["findings"][0]["responses"]
+        assert [response["disposition"] for response in responses] == ["disputed", "accepted"]
+        blocked = send(client, current)
         assert blocked.status_code == 409
         assert blocked.json()["code"] == "unresolved_findings"
 
@@ -582,6 +676,56 @@ def test_mock_identity_validation_and_scoped_access(
         )
 
 
+def test_parameterized_storage_preserves_sql_metacharacters_as_text(
+    setup: tuple[TestClient, FakeReviewProvider, Database],
+) -> None:
+    client, provider, _ = setup
+    provider.response = CLEAN
+    attack = "Synthetic'; DROP TABLE submissions; --"
+    with client:
+        response = client.post(
+            "/api/submissions",
+            headers=MARKETING,
+            json={"title": attack, "channel": "web", "product_type": "deposit", "content": attack},
+        )
+        assert response.status_code == 201
+        assert response.json()["submission"]["title"] == attack
+        assert response.json()["versions"][0]["version"]["content"] == attack
+        assert len(client.get("/api/submissions", headers=MARKETING).json()) == 1
+
+
+def test_maximum_advertisement_length_remains_supported_with_multibyte_text(
+    setup: tuple[TestClient, FakeReviewProvider, Database],
+) -> None:
+    client, provider, _ = setup
+    provider.response = CLEAN
+    with client:
+        response = client.post(
+            "/api/submissions",
+            headers=MARKETING,
+            json={
+                "title": "Offer",
+                "channel": "web",
+                "product_type": "deposit",
+                "content": "😀" * 100_000,
+            },
+        )
+        assert response.status_code == 201
+        assert len(response.json()["versions"][0]["version"]["content"]) == 100_000
+        oversized = client.post(
+            "/api/submissions",
+            headers=MARKETING,
+            json={
+                "title": "Offer",
+                "channel": "web",
+                "product_type": "deposit",
+                "content": "😀" * 100_001,
+            },
+        )
+        assert oversized.status_code == 422
+        assert len(provider.requests) == 1
+
+
 def test_real_dependency_initializes_database_and_preserves_review_threshold(
     tmp_path: Path,
 ) -> None:
@@ -655,6 +799,43 @@ def test_decision_and_status_roll_back_if_audit_write_fails(
         assert current["versions"][0]["decisions"] == []
         history = client.get(f"/api/submissions/{sid}/audit", headers=COMPLIANCE).json()
         assert all(event["action"] != "compliance.decided" for event in history)
+
+
+def test_result_persistence_failure_leaves_review_reserved_not_successful(
+    setup: tuple[TestClient, FakeReviewProvider, Database],
+) -> None:
+    client, provider, database = setup
+    provider.response = CLEAN
+    with sqlite3.connect(database.path) as connection:
+        connection.execute(
+            """
+            CREATE TRIGGER reject_review_completion BEFORE UPDATE ON review_runs
+            BEGIN SELECT RAISE(ABORT, 'simulated persistence failure'); END
+            """
+        )
+    with client:
+        failed = client.post(
+            "/api/submissions",
+            headers=MARKETING,
+            json={"title": "Offer", "channel": "web", "product_type": "deposit", "content": "Ad"},
+        )
+        assert failed.status_code == 500
+        assert len(provider.requests) == 1
+        submissions = client.get("/api/submissions", headers=MARKETING).json()
+        detail = client.get(f"/api/submissions/{submissions[0]['id']}", headers=MARKETING).json()
+        assert detail["submission"]["status"] == "SUBMITTED"
+        assert detail["versions"][0]["reviews"][0]["status"] == "RUNNING"
+        assert detail["versions"][0]["reviews"][0]["findings"] == []
+        events = client.get(
+            f"/api/submissions/{submissions[0]['id']}/audit", headers=MARKETING
+        ).json()
+        assert [event["action"] for event in events] == ["submission.created", "review.started"]
+        retry = client.post(
+            f"/api/submissions/{submissions[0]['id']}/reviews",
+            headers=MARKETING,
+            json=expected(detail),
+        )
+        assert retry.status_code == 409
 
 
 def test_review_is_reserved_and_no_write_lock_held_during_inference(tmp_path: Path) -> None:

@@ -6,6 +6,7 @@ from threading import Lock
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.body_limit import RequestBodyLimit
 from app.api.errors import register_exception_handlers
 from app.api.health import router as health_router
 from app.api.workflow import router as workflow_router
@@ -27,6 +28,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.review_engine_factory = lru_cache(maxsize=1)(
         lambda: create_review_engine(application_settings)
     )
+    app.add_middleware(RequestBodyLimit)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=application_settings.cors_origins,

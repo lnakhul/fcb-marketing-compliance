@@ -381,6 +381,39 @@ def test_failed_review_is_distinct_from_clean_success(
         assert repositories.reviews.list_findings(retry.id) == []
 
 
+def test_review_attempts_follow_insertion_order_when_timestamps_collide(
+    database: Database, actors: tuple[Actor, Actor, Actor]
+) -> None:
+    submission, version = new_submission()
+    timestamp = datetime(2026, 1, 1, tzinfo=UTC)
+    review = new_review(version).model_copy(
+        update={"id": UUID("ffffffff-ffff-ffff-ffff-ffffffffffff"), "started_at": timestamp}
+    )
+    retry = new_review(version).model_copy(
+        update={"id": UUID("00000000-0000-0000-0000-000000000001"), "started_at": timestamp}
+    )
+    with database.transaction() as repositories:
+        repositories.submissions.create(submission, version, actors[0])
+        revision = repositories.reviews.start(submission.id, review, actors[2], 0)
+        revision = repositories.reviews.complete(
+            submission.id,
+            review.id,
+            ReviewCompletion(status=ReviewStatus.FAILED, duration_ms=1, error_category="timeout"),
+            [],
+            actors[2],
+            revision,
+        )
+        revision = repositories.reviews.start(submission.id, retry, actors[2], revision)
+        repositories.reviews.complete(
+            submission.id, retry.id, successful_review(), [], actors[2], revision
+        )
+    with database.read() as repositories:
+        assert [run.id for run in repositories.reviews.list_for_version(version.id)] == [
+            review.id,
+            retry.id,
+        ]
+
+
 def test_failed_review_rejects_findings_and_invalid_confidence(database: Database) -> None:
     submission, version = new_submission()
     review = new_review(version)

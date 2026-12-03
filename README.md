@@ -149,6 +149,10 @@ development server proxies `/api` requests to `http://127.0.0.1:8000`; set
 Never put credentials in frontend environment variables or commit populated
 `.env` files.
 
+HTTP request bodies are limited to 2 MiB before parsing, including chunked
+requests; larger requests receive a `413` response. Advertisement content is
+also subject to the separate 100,000-character validation limit.
+
 ### Run without Docker
 
 In one terminal:
@@ -322,8 +326,10 @@ status and includes `submission_id`, `review_run_id`, and a safe failure categor
 The failed run remains visible and the submission stays `SUBMITTED`; retrieve
 its latest revision and use the explicit retry endpoint. Missing provider
 configuration returns `503` before creating a submission. A process interruption
-can leave a run marked `RUNNING`; this prototype does not automatically expire or
-retry such runs, because doing so could duplicate an inference request.
+or a persistence failure after inference can leave a run marked `RUNNING`; this
+prototype does not automatically expire or retry such runs, because doing so
+could duplicate an inference request. Recovery requires operator investigation;
+there is no supported automatic recovery mechanism.
 Use Refresh to check the status of an ongoing review. If a submission request
 loses its response, retrying unchanged in the same form reuses its idempotency
 key; check the submission list before starting over to avoid duplicates.

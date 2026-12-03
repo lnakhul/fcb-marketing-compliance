@@ -1,5 +1,6 @@
 """Behavioral tests for application initialization and HTTP boundaries."""
 
+import asyncio
 import json
 import logging
 from typing import Literal
@@ -9,7 +10,9 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, ValidationError
 from pytest import MonkeyPatch
+from starlette.types import Message, Receive, Scope, Send
 
+from app.api.body_limit import MAX_REQUEST_BODY_BYTES, RequestBodyLimit
 from app.api.dependencies import get_health_service
 from app.config import Settings
 from app.logging_config import JsonFormatter
@@ -101,3 +104,53 @@ def test_log_records_are_json() -> None:
     assert event["level"] == "INFO"
     assert event["message"] == "Event ready"
     assert event["timestamp"].endswith("+00:00")
+
+
+def test_large_declared_request_is_rejected_before_application_parsing() -> None:
+    app = create_app(Settings())
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/submissions",
+            content=b"{}",
+            headers={
+                "Content-Length": str(MAX_REQUEST_BODY_BYTES + 1),
+                "Origin": "http://localhost:5173",
+            },
+        )
+    assert response.status_code == 413
+    assert response.json()["code"] == "request_too_large"
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_chunked_request_body_is_bounded_even_without_content_length() -> None:
+    async def run(chunks: list[bytes]) -> tuple[list[Message], list[bytes]]:
+        sent: list[Message] = []
+        delivered: list[bytes] = []
+        incoming = iter(
+            [
+                {"type": "http.request", "body": chunk, "more_body": index < len(chunks) - 1}
+                for index, chunk in enumerate(chunks)
+            ]
+        )
+
+        async def receive() -> Message:
+            return next(incoming)
+
+        async def send(message: Message) -> None:
+            sent.append(message)
+
+        async def application(scope: Scope, receive: Receive, send: Send) -> None:
+            delivered.append((await receive())["body"])
+            await send({"type": "http.response.start", "status": 204, "headers": []})
+            await send({"type": "http.response.body", "body": b""})
+
+        scope: Scope = {"type": "http", "headers": []}
+        await RequestBodyLimit(application)(scope, receive, send)
+        return sent, delivered
+
+    sent, delivered = asyncio.run(run([b"a" * MAX_REQUEST_BODY_BYTES, b"b"]))
+    assert sent[0]["status"] == 413
+    assert delivered == []
+    sent, delivered = asyncio.run(run([b"a", b"b"]))
+    assert sent[0]["status"] == 204
+    assert delivered == [b"ab"]

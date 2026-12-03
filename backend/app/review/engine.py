@@ -33,12 +33,22 @@ class InvalidModelOutputError(ValueError):
     """The structured output is malformed or not grounded in the supplied sources."""
 
 
+def _unique_json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise InvalidModelOutputError("Duplicate keys in model output.")
+        result[key] = value
+    return result
+
+
 def _validate_findings(
     raw_output: str, advertisement: Advertisement, knowledge: RegulatoryKnowledge, threshold: float
 ) -> tuple[ReviewFinding, ...]:
     try:
+        json.loads(raw_output, object_pairs_hook=_unique_json_object)
         output = ModelReview.model_validate_json(raw_output)
-    except ValidationError as error:
+    except (ValidationError, ValueError, RecursionError) as error:
         raise InvalidModelOutputError("Invalid structured model output.") from error
 
     by_code: dict[str, list[ModelFinding]] = defaultdict(list)

@@ -81,7 +81,7 @@ def parse_front_matter(original: str) -> tuple[dict[str, object], str]:
         if lines[index].strip() in {"---", "..."}:
             try:
                 parsed: object = yaml.load("".join(lines[1:index]), Loader=_UniqueKeyLoader)
-            except yaml.YAMLError as error:
+            except (yaml.YAMLError, RecursionError) as error:
                 raise AdvertisementInputError("Malformed YAML front matter.") from error
             if not isinstance(parsed, dict) or not all(isinstance(key, str) for key in parsed):
                 raise AdvertisementInputError("Front matter must be a mapping with string keys.")
