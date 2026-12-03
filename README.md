@@ -49,7 +49,8 @@ Docker Compose also reads root `.env`. Optional settings include:
 Compose sets its own database path to `/data/fcb.sqlite3` and mounts the
 regulations read-only. The evaluation snapshot used
 `FCB_REVIEW_MODEL=gpt-4.1-mini-2025-04-14`, not the application default; that
-snapshot is marked deprecated by OpenAI. Configuration and validation defaults
+snapshot is deprecated, with retirement scheduled for January 14, 2027.
+Configuration and validation defaults
 are defined in [backend/app/config.py](backend/app/config.py).
 
 ## Start with Docker Compose
@@ -101,7 +102,8 @@ The health endpoint does not initialize it. No Docker is needed.
    Findings from a new review require their own responses.
 3. Send to Compliance only when the latest version has a successful review and
    all relevant high-severity findings are resolved under the displayed rules.
-   Review previous versions, diffs, and the audit history as needed.
+   Use **Version & audit history** to review diffs and respond to unresolved high
+   findings from earlier versions.
 4. Switch to **Compliance**, reopen the submission, record correct/incorrect
    finding feedback, and approve, return with comments, or reject. Approval and
    rejection are terminal workflow states. A return permits Marketing revision
@@ -110,6 +112,21 @@ The health endpoint does not initialize it. No Docker is needed.
 The role selector and `X-Demo-User: marketing` / `compliance` API header are
 **not authentication**: anyone who can reach the prototype can impersonate a
 role. Backend code, not button visibility, enforces role and transition rules.
+
+### Verify the demo before sharing
+
+Set `FCB_REVIEW_MODEL` in the root `.env` to the exact structured-output model
+you plan to demo, and restart the backend. Upload `ads/AD-04.md` as the clean
+example and `ads/AD-01.md` as the flagged example, selecting channel and product
+from each file's header. Check that both reviews succeed, inspect the actual
+findings, and take one submission through a Compliance decision. Record the
+model identifier used for the demo. The saved evaluation below applies to its
+recorded snapshot and prompt. If you evaluate a new model, keep its results in a
+new output directory.
+
+For a private repository, confirm reviewers have access or send a source ZIP
+with the evaluation artifacts. Keep the local `.env` and SQLite database out of
+the submission.
 
 ### API overview
 

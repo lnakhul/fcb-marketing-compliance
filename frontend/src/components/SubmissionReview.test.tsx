@@ -287,6 +287,71 @@ test('shows historical findings, diff, and audit provenance', async () => {
   if (history) expect(within(history).getByText('TEST_CODE')).toBeVisible();
 });
 
+test('offers a dispute for an already accepted but unresolved historical high finding', async () => {
+  const detail = fixture();
+  const first = detail.versions[0];
+  const review = first.reviews[0];
+  const finding = review.findings[0];
+  const revised = {
+    ...detail,
+    submission: { ...detail.submission, current_version_number: 2 },
+    versions: [
+      {
+        ...first,
+        reviews: [
+          {
+            ...review,
+            findings: [
+              {
+                ...finding,
+                responses: [
+                  {
+                    id: 'response-1',
+                    disposition: 'accepted' as const,
+                    reason: null,
+                    fixed_version_id: null,
+                    actor_id: 'marketing',
+                    created_at: '2026-01-01T00:00:00Z',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        ...first,
+        version: { ...first.version, id: 'version-2', version_number: 2 },
+        reviews: [{ ...review, id: 'review-2', version_id: 'version-2', findings: [] }],
+      },
+    ],
+  };
+  vi.spyOn(workflowApi, 'detail').mockResolvedValue(revised);
+  vi.spyOn(workflowApi, 'audit').mockResolvedValue([]);
+  vi.spyOn(workflowApi, 'compare').mockResolvedValue({
+    from_version: 1,
+    to_version: 2,
+    unified_diff: '',
+  });
+  const respond = vi.spyOn(workflowApi, 'respond').mockResolvedValue(revised);
+  render(<SubmissionReview id="submission-1" role="marketing" onBack={() => {}} />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Version & audit history' }));
+  fireEvent.change(screen.getByLabelText('View version'), { target: { value: '1' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Dispute' }));
+  const reason = 'The offer was for a non-deposit product.';
+  fireEvent.change(screen.getByLabelText('Reason for dispute'), { target: { value: reason } });
+  fireEvent.click(screen.getByRole('button', { name: 'Submit dispute' }));
+  await waitFor(() =>
+    expect(respond).toHaveBeenCalledWith(
+      'marketing',
+      finding.finding.id,
+      expect.anything(),
+      'disputed',
+      reason,
+    ),
+  );
+});
+
 test('requires a successful linked review without the issue to resolve an accepted high finding', () => {
   const detail = fixture();
   const firstVersion = detail.versions[0];

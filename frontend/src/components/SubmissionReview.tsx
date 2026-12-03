@@ -330,7 +330,9 @@ function MarketingActions({
               </li>
             ))}
           </ul>
-          <p>Historical unanswered high findings can be addressed in version history.</p>
+          <p>
+            You can respond to unresolved high findings from earlier versions in version history.
+          </p>
         </div>
       )}
       <div className={styles.actions}>

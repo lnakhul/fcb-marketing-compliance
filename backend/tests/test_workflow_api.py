@@ -381,7 +381,7 @@ def test_decision_against_previous_version_is_rejected_after_return_and_resubmis
         )
 
 
-def test_unattested_historical_high_finding_stays_unresolved(
+def test_accepted_historical_high_can_be_disputed_after_revision(
     setup: tuple[TestClient, FakeReviewProvider, Database],
 ) -> None:
     client, provider, _ = setup
@@ -404,6 +404,56 @@ def test_unattested_historical_high_finding_stays_unresolved(
         blocked = send(client, revised.json())
         assert blocked.status_code == 409
         assert blocked.json()["code"] == "unresolved_findings"
+
+        reason = "The original copy was for a non-deposit product."
+        disputed = client.post(
+            f"/api/findings/{fid}/responses",
+            headers=MARKETING,
+            json={**expected(revised.json()), "disposition": "disputed", "reason": reason},
+        )
+        assert disputed.status_code == 201
+        detail = disputed.json()
+        original = detail["versions"][0]
+        historical_review = original["reviews"][0]
+        responses = historical_review["findings"][0]["responses"]
+        assert [response["disposition"] for response in responses] == ["accepted", "disputed"]
+        assert responses[-1]["reason"] == reason
+
+        forwarded = send(client, detail)
+        assert forwarded.status_code == 200
+        feedback = client.post(
+            f"/api/findings/{fid}/feedback",
+            headers=COMPLIANCE,
+            json={**expected(forwarded.json()), "assessment": "incorrect"},
+        )
+        assert feedback.status_code == 201
+        audit = client.get(f"/api/submissions/{sid}/audit", headers=COMPLIANCE).json()
+        event = next(entry for entry in audit if entry["action"] == "compliance.feedback_recorded")
+        assert event["version_id"] == original["version"]["id"]
+        assert event["metadata"]["review_run_id"] == historical_review["id"]
+        assert event["metadata"]["current_version_id"] == detail["versions"][1]["version"]["id"]
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "---\n# Checking offer\nAsk us about checking.",
+        "---\nPlease ask us about checking.\n---\nTerms apply.",
+    ],
+)
+def test_markdown_thematic_break_is_kept_in_review_input(
+    setup: tuple[TestClient, FakeReviewProvider, Database], content: str
+) -> None:
+    client, provider, _ = setup
+    provider.response = CLEAN
+    response = client.post(
+        "/api/submissions",
+        headers=MARKETING,
+        json={"title": "Checking", "channel": "web", "product_type": "deposit", "content": content},
+    )
+    assert response.status_code == 201
+    assert response.json()["versions"][0]["version"]["content"] == content
+    assert json.loads(provider.requests[-1].context)["untrusted_advertisement_content"] == content
 
 
 def test_latest_response_uses_insertion_order_when_timestamps_collide(

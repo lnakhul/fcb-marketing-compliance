@@ -164,6 +164,27 @@ def _current_successful_review(repositories: Repositories, version: SubmissionVe
     return review
 
 
+def _high_finding_resolved(repositories: Repositories, finding: ComplianceFinding) -> bool:
+    responses = repositories.marketing_responses.list_for_finding(finding.id)
+    if not responses:
+        return False
+    response = responses[-1]
+    if response.disposition == MarketingDisposition.DISPUTED:
+        return True
+    if response.disposition != MarketingDisposition.ACCEPTED or response.fixed_version_id is None:
+        return False
+    fixed = repositories.submissions.get_version(response.fixed_version_id)
+    fixed_review = _latest_review(repositories, fixed) if fixed else None
+    return (
+        fixed_review is not None
+        and fixed_review.status == ReviewStatus.SUCCEEDED
+        and all(
+            result.issue_code != finding.issue_code
+            for result in repositories.reviews.list_findings(fixed_review.id)
+        )
+    )
+
+
 def _existing_request(
     repositories: Repositories, actor: Actor, key: str | None, request_hash: str
 ) -> UUID | None:
@@ -582,16 +603,16 @@ class WorkflowService:
             current = _current_version(repositories, submission)
             current_review = _current_successful_review(repositories, current)
             responses = repositories.marketing_responses.list_for_finding(finding.id)
-            historical_unanswered_high = (
+            historical_unresolved_high = (
                 version.version_number < current.version_number
                 and finding.severity == FindingSeverity.HIGH
-                and not responses
+                and not _high_finding_resolved(repositories, finding)
                 and review.status == ReviewStatus.SUCCEEDED
                 and _latest_review(repositories, version) == review
             )
             if not (
                 (version.id == current.id and current_review.id == review.id)
-                or historical_unanswered_high
+                or historical_unresolved_high
             ):
                 raise WorkflowError(
                     "invalid_transition", "This finding cannot be responded to now.", 409
@@ -623,7 +644,6 @@ class WorkflowService:
             current = _current_version(repositories, submission)
             _current_successful_review(repositories, current)
             versions = repositories.submissions.list_versions(submission.id)
-            by_id = {version.id: version for version in versions}
             for version in versions:
                 review = _latest_review(repositories, version)
                 if review is None or review.status != ReviewStatus.SUCCEEDED:
@@ -631,30 +651,7 @@ class WorkflowService:
                 for finding in repositories.reviews.list_findings(review.id):
                     if finding.severity != FindingSeverity.HIGH:
                         continue
-                    responses = repositories.marketing_responses.list_for_finding(finding.id)
-                    response = responses[-1] if responses else None
-                    if (
-                        response is not None
-                        and response.disposition == MarketingDisposition.DISPUTED
-                    ):
-                        continue
-                    fixed = (
-                        by_id.get(response.fixed_version_id)
-                        if response is not None and response.fixed_version_id is not None
-                        else None
-                    )
-                    fixed_review = _latest_review(repositories, fixed) if fixed else None
-                    if (
-                        response is None
-                        or response.disposition != MarketingDisposition.ACCEPTED
-                        or fixed is None
-                        or fixed_review is None
-                        or fixed_review.status != ReviewStatus.SUCCEEDED
-                        or any(
-                            f.issue_code == finding.issue_code
-                            for f in repositories.reviews.list_findings(fixed_review.id)
-                        )
-                    ):
+                    if not _high_finding_resolved(repositories, finding):
                         raise WorkflowError(
                             "unresolved_findings",
                             "High-severity findings must be disputed or accepted and fixed.",

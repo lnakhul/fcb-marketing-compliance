@@ -77,6 +77,13 @@ def parse_front_matter(original: str) -> tuple[dict[str, object], str]:
     lines = original.splitlines(keepends=True)
     if not lines or lines[0].strip() != "---":
         return {}, original
+    first_content = next(
+        (line.strip() for line in lines[1:] if line.strip() and not line.lstrip().startswith("#")),
+        "",
+    )
+    # A leading Markdown thematic break is also written as three dashes.
+    if not re.match(r"""^(?:[\w.-]+|"[^"]+"|'[^']+'):(?:\s|$)|^\{""", first_content):
+        return {}, original
     for index in range(1, len(lines)):
         if lines[index].strip() in {"---", "..."}:
             try:

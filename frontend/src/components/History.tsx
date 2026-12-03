@@ -11,7 +11,7 @@ import styles from '../App.module.css';
 import { Advertisement } from './Advertisement';
 import { FindingCard } from './FindingCard';
 import { formatDate, label } from './format';
-import { latestReview } from './workflow';
+import { latestReview, unresolvedHighFindings } from './workflow';
 
 export function History({
   detail,
@@ -41,6 +41,9 @@ export function History({
     (entry) => entry.version.version_number === detail.submission.current_version_number,
   );
   const currentReview = current && latestReview(current);
+  const unresolvedHighIds = new Set(
+    unresolvedHighFindings(detail).map(({ finding }) => finding.id),
+  );
 
   useEffect(() => {
     let active = true;
@@ -92,7 +95,7 @@ export function History({
       currentReview?.status === 'SUCCEEDED' &&
       review?.status === 'SUCCEEDED' &&
       (selected === detail.submission.current_version_number ||
-        (finding.finding.severity === 'high' && finding.responses.length === 0))
+        unresolvedHighIds.has(finding.finding.id))
     );
   }
   const canFeedback =

@@ -122,7 +122,7 @@ class _Store:
     def finding_submission(self, finding_id: UUID) -> sqlite3.Row:
         row: sqlite3.Row | None = self.connection.execute(
             """
-            SELECT v.id AS version_id, v.version_number, v.submission_id
+            SELECT v.id AS version_id, v.version_number, v.submission_id, r.id AS review_run_id
             FROM findings AS f
             JOIN review_runs AS r ON r.id = f.review_run_id
             JOIN submission_versions AS v ON v.id = r.version_id
@@ -543,8 +543,13 @@ class ComplianceRepository:
                 actor,
                 "compliance.feedback_recorded",
                 submission_id,
-                current_version_id,
-                {"feedback_id": str(feedback.id), "finding_id": str(feedback.finding_id)},
+                UUID(origin["version_id"]),
+                {
+                    "feedback_id": str(feedback.id),
+                    "finding_id": str(feedback.finding_id),
+                    "review_run_id": origin["review_run_id"],
+                    "current_version_id": str(current_version_id),
+                },
             )
             return revision
 
