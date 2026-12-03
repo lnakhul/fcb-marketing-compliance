@@ -13,9 +13,3 @@ provider during development, and ran the recorded real-provider evaluation.
 The [evaluation summary](evaluation/SUMMARY.md) records the actual runs and
 limitations; [traceability](docs/REQUIREMENTS_TRACEABILITY.md) records final
 checks.
-
-These are AI-assisted inspections and automated checks, not a claim that a
-human independently reviewed or approved the code, regulatory conclusions, or
-model outputs. Any human review beyond what is documented here has not been
-independently verified. Neither Copilot nor the model replaces Compliance,
-security review, or production validation.

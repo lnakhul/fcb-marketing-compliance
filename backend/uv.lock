@@ -156,7 +156,7 @@ wheels = [
 ]
 
 [[package]]
-name = "fcb-compliance-backend"
+name = "fcb-marketing-compliance-backend"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

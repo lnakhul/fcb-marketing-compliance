@@ -1,5 +1,5 @@
 [project]
-name = "fcb-compliance-backend"
+name = "fcb-marketing-compliance-backend"
 version = "0.1.0"
 description = "Foundation for the marketing compliance pre-review prototype"
 requires-python = ">=3.12"

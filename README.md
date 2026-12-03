@@ -1,4 +1,4 @@
-# Marketing compliance pre-review
+# fcb-marketing-compliance
 
 A decision-support prototype for First County Bank's take-home assignment.
 Marketing submits and revises synthetic advertisements, an AI suggests potential
