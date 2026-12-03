@@ -127,10 +127,11 @@ Good luck. We're looking forward to seeing how you think.
 ## Phase 2 foundation: local development
 
 The original assignment is preserved in [docs/ASSIGNMENT.md](docs/ASSIGNMENT.md).
-This phase provides a FastAPI liveness endpoint and a React application shell only.
-The AI review engine, submission workflow, SQLite persistence, authentication,
-and evaluation are not implemented yet. Health means process liveness, not database
-or provider readiness. Compliance remains responsible for final decisions.
+The prototype currently provides a FastAPI liveness endpoint, a React application
+shell, and SQLite domain/persistence components. The AI review engine, submission
+workflow, authentication, and evaluation are not implemented yet. Health means
+process liveness, not database or provider readiness. Compliance remains
+responsible for final decisions.
 
 ### Prerequisites
 
@@ -140,8 +141,9 @@ or provider readiness. Compliance remains responsible for final decisions.
 
 Copy `.env.example` to `.env` to customize settings. The backend reads the root
 `.env` or environment variables prefixed with `FCB_`; environment variables take
-precedence. `FCB_DATABASE_PATH` reserves the location for a later persistence
-phase; this foundation does not create or connect to a database. The frontend
+precedence. `FCB_DATABASE_PATH` configures the SQLite file path relative to the
+backend process working directory. Database initialization is explicit; application
+startup does not create or open a database in this phase. The frontend
 development server proxies `/api` requests to `http://127.0.0.1:8000`; set
 `FCB_API_PROXY_TARGET` in the frontend server environment to override the target.
 Never put credentials in frontend environment variables or commit populated
@@ -176,8 +178,28 @@ docker compose up --build
 
 Open <http://localhost:5173>. Compose binds the development ports to localhost
 and mounts a persistent `sqlite_data` volume at `/data` in the backend container.
-The volume is provisioned for future SQLite storage and is not used in this
-phase. These development containers are not a production deployment.
+The configured database path is `/data/fcb.sqlite3`, but the application does not
+automatically initialize it. These development containers are not a production
+deployment.
+
+### SQLite persistence
+
+To initialize the configured database explicitly from the backend directory:
+
+```sh
+uv run --locked python -c "from app.config import get_settings; from app.persistence.database import Database; Database(get_settings().database_path).initialize()"
+```
+
+`Database.transaction()` groups repository writes and their audit events in one
+transaction; `Database.read()` provides read-only repository access. Do not make
+an LLM or other network call inside a transaction. Submission revisions use an
+optimistic revision counter, and versions and completed review results are
+preserved. A review that finishes after a later version exists can be stored
+against its original version after refreshing the submission revision, without
+advancing its status. SQLite triggers prevent application-level audit modification,
+but a local database is not tamper-proof. These persistence methods do not implement
+workflow transitions or authorization; those must be enforced by the future
+application service layer.
 
 ### Foundation checks
 
